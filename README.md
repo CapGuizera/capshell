@@ -236,7 +236,9 @@ Everything is optional. Edit with `capshell config` (or open `~/.config/capshell
         "openvpn": []            // e.g. [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
     },
     "media": {
-        "hdCovers": true         // HD covers for YouTube / YouTube Music (from i.ytimg.com)
+        "hdCovers": true,        // HD covers for YouTube / YouTube Music (from i.ytimg.com)
+        "ignore": ["web.whatsapp.com", "web.telegram.org", "discord.com"]
+                                 // sites whose audio (voice messages) never replaces the song in the bar
     },
     "commands": {                // what each button runs
         "launcher": "hyde-shell rofilaunch",

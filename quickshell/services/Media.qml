@@ -23,12 +23,58 @@ Singleton {
         return players.length ? players[0] : null;
     }
 
-    readonly property bool active: Config.demo || (player !== null && (player.trackTitle || "") !== "")
-    readonly property bool playing: Config.demo ? demoPlaying : (player?.isPlaying ?? false)
-    readonly property string title: Config.demo ? "Midnight Signal" : (player?.trackTitle ?? "")
-    readonly property string artist: Config.demo ? "Neon Harbor" : (player?.trackArtist ?? "")
-    readonly property string album: Config.demo ? "Low Orbit" : (/^unknown$/i.test(player?.trackAlbum ?? "") ? "" : (player?.trackAlbum ?? ""))
-    readonly property string artUrl: Config.demo ? Quickshell.shellDir + "/assets/demo-cover.png" : (player?.trackArtUrl ?? "")
+    // ---- interruptions
+    // A browser exposes ONE MPRIS player for all its tabs, showing whichever tab played last.
+    // Playing a WhatsApp/Telegram voice message while music plays in another tab makes the
+    // player switch to it, although the music keeps going. While the player shows one of
+    // these sites, keep displaying the last real track ("held"). "media.ignore" in config.json.
+    readonly property var ignoreHosts: Config.get("media.ignore") || []
+    readonly property string rawUrl: player?.metadata?.["xesam:url"] ?? ""
+    readonly property bool interrupted: !Config.demo && player !== null && isIgnored(rawUrl, player.trackTitle ?? "")
+    property var held: null
+    readonly property bool holding: interrupted && held !== null && held.wasPlaying && held.player === player && (Date.now() - held.at) < 15 * 60 * 1000
+
+    // after an interruption the browser restarts its own position count for the song:
+    // keep counting locally until the next real track change
+    property bool afterHold: false
+    onHoldingChanged: if (!holding && held && player && (player.trackTitle ?? "") === held.title)
+        afterHold = true
+
+    function isIgnored(u, t) {
+        const host = (u.match(/^[a-z]+:\/\/([^\/?#]+)/i) || [])[1] || "";
+        for (const h of ignoreHosts)
+            if (host === h || host.endsWith("." + h))
+                return true;
+        return u === "" && /^(whatsapp|telegram)\b/i.test(t);
+    }
+    // snapshot of the last real track, taken after MPRIS finished updating all fields
+    readonly property string rawKey: player ? (player.trackTitle + "|" + rawUrl + "|" + player.isPlaying + "|" + player.trackArtUrl) : ""
+    onRawKeyChanged: Qt.callLater(snapshot)
+    function snapshot() {
+        const p = player;
+        if (Config.demo || !p || interrupted || !(p.trackTitle || ""))
+            return;
+        held = {
+            player: p,
+            title: p.trackTitle ?? "",
+            artist: p.trackArtist ?? "",
+            album: p.trackAlbum ?? "",
+            artUrl: p.trackArtUrl ?? "",
+            url: rawUrl,
+            source: sourceOf(p),
+            icon: iconOf(p),
+            wasPlaying: p.isPlaying,
+            at: Date.now()
+        };
+    }
+
+    readonly property bool active: Config.demo || holding || (player !== null && (player.trackTitle || "") !== "")
+    readonly property bool playing: Config.demo ? demoPlaying : holding ? true : (player?.isPlaying ?? false)
+    readonly property string title: Config.demo ? "Midnight Signal" : holding ? held.title : (player?.trackTitle ?? "")
+    readonly property string artist: Config.demo ? "Neon Harbor" : holding ? held.artist : (player?.trackArtist ?? "")
+    readonly property string rawAlbum: holding ? held.album : (player?.trackAlbum ?? "")
+    readonly property string album: Config.demo ? "Low Orbit" : (/^unknown$/i.test(rawAlbum) ? "" : rawAlbum)
+    readonly property string artUrl: Config.demo ? Quickshell.shellDir + "/assets/demo-cover.png" : holding ? held.artUrl : (player?.trackArtUrl ?? "")
     // Browsers hand MPRIS a tiny cover (Firefox: 60x60). For YouTube / YouTube Music we
     // try the video's HD thumbnail first: for songs it is the album art centered in a
     // 1280x720 frame, so a square center crop gives a sharp 720x720 cover.
@@ -45,7 +91,7 @@ Singleton {
             out.push(artUrl);
         return out;
     }
-    readonly property real length: Config.demo ? 287 : ((player && player.lengthSupported && player.length > 0) ? player.length : 0)
+    readonly property real length: Config.demo ? 287 : holding ? 0 : ((player && player.lengthSupported && player.length > 0) ? player.length : 0)
     property real position: 0
     // Firefox does not report the position: only show times when the player really reports them
     property bool positionKnown: Config.demo
@@ -58,9 +104,9 @@ Singleton {
     readonly property bool volumeSupported: Config.demo || (player?.volumeSupported ?? false)
     property bool demoPlaying: true
 
-    readonly property string url: player?.metadata?.["xesam:url"] ?? ""
-    readonly property string sourceName: Config.demo ? "YouTube Music" : sourceOf(player)
-    readonly property string sourceIcon: Config.demo ? "youtubemusic" : iconOf(player)
+    readonly property string url: holding ? held.url : rawUrl
+    readonly property string sourceName: Config.demo ? "YouTube Music" : holding ? held.source : sourceOf(player)
+    readonly property string sourceIcon: Config.demo ? "youtubemusic" : holding ? held.icon : iconOf(player)
 
     function sourceOf(p) {
         if (!p)
@@ -137,13 +183,22 @@ Singleton {
                     root.lastPlaying = modelData;
             }
             function onPostTrackChanged() {
-                if (modelData === root.player)
-                    root.position = 0;
+                if (modelData !== root.player)
+                    return;
+                // not a new song when an interruption starts or ends (same track title as held)
+                Qt.callLater(() => {
+                    const p = root.player;
+                    const back = root.held && p && (p.trackTitle ?? "") === root.held.title;
+                    if (!root.holding && !root.interrupted && !back) {
+                        root.position = 0;
+                        root.afterHold = false;
+                    }
+                });
             }
         }
     }
 
-    onPlayerChanged: if (!Config.demo) {
+    onPlayerChanged: if (!Config.demo && !holding) {
         position = player?.position ?? 0;
         positionKnown = position > 0;
     }
@@ -161,6 +216,10 @@ Singleton {
             const p = root.player;
             if (!p)
                 return;
+            if (root.holding || root.afterHold) {
+                root.position += 1;   // the player now reports the voice message, not the song
+                return;
+            }
             p.positionChanged();
             if (p.positionSupported && p.position > 0) {
                 root.position = p.position;

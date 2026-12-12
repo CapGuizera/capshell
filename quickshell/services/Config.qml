@@ -38,7 +38,9 @@ Singleton {
                 openvpn: []                    // or list them here: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
             },
             media: {
-                hdCovers: true         // YouTube / YouTube Music: use the HD thumbnail as cover
+                hdCovers: true,        // YouTube / YouTube Music: use the HD thumbnail as cover
+                // sites whose audio (voice messages) must not replace the song shown in the bar
+                ignore: ["web.whatsapp.com", "web.telegram.org", "discord.com"]
             },
             commands: {
                 launcher: "hyde-shell rofilaunch",

@@ -22,7 +22,12 @@
         "openvpn": []
     },
     "media": {
-        "hdCovers": true
+        "hdCovers": true,
+        "ignore": [
+            "web.whatsapp.com",
+            "web.telegram.org",
+            "discord.com"
+        ]
     },
     "commands": {
         "launcher": "hyde-shell rofilaunch",
