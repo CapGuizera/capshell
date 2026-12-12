@@ -13,6 +13,17 @@ import re
 import subprocess
 import sys
 import time
+import ctypes
+import signal
+
+
+def die_with_parent():
+    """Ask the kernel to SIGTERM this process when its parent (the bar) exits.
+    This script only writes to a file, so it would never notice on its own."""
+    try:
+        ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
+    except (OSError, AttributeError):
+        pass
 
 HOME = os.path.expanduser("~")
 CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME", HOME + "/.cache"), "capshell")
@@ -75,10 +86,14 @@ def parse_call(lines):
 
 def main():
     items = load()
+    die_with_parent()
+    if os.getppid() == 1:
+        return  # the bar is already gone
     proc = subprocess.Popen(
         ["dbus-monitor", "--session",
          "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"],
-        stdout=subprocess.PIPE, text=True, bufsize=1)
+        stdout=subprocess.PIPE, text=True, bufsize=1, preexec_fn=die_with_parent)
+    signal.signal(signal.SIGTERM, lambda *_: (proc.terminate(), sys.exit(0)))
     block = None
     for raw in proc.stdout:
         ln = raw.rstrip("\n")
