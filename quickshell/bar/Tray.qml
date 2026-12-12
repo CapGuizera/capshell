@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import qs.services
 import qs.components
@@ -14,6 +15,19 @@ Pill {
     visible: Config.tray && SystemTray.items.values.length > 0
     padding: 4
     spacing: 2
+
+    // Clicking an app's tray icon asks the app to show its window, but an app that is
+    // already open on another workspace only asks Hyprland for focus, which is ignored
+    // by default. So also bring its window up ourselves (tray id "discord_status_icon_1"
+    // -> window "discord").
+    function raiseApp(item) {
+        const key = ((item.id || item.title || "") + "").toLowerCase().split(/[^a-z0-9]/)[0];
+        if (key.length < 3)
+            return;
+        const t = ToplevelManager.toplevels.values.find(w => (w.appId || "").toLowerCase().indexOf(key) === 0);
+        if (t)
+            t.activate();
+    }
 
     Repeater {
         model: root.expanded ? SystemTray.items : []
@@ -51,8 +65,10 @@ Pill {
                     else if (e.button === Qt.RightButton || it.onlyMenu) {
                         if (it.hasMenu)
                             menu.open();
-                    } else
+                    } else {
                         it.activate();
+                        root.raiseApp(it);
+                    }
                 }
                 onWheel: e => trayItem.modelData.scroll(e.angleDelta.y, false)
             }

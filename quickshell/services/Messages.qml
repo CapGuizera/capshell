@@ -61,8 +61,17 @@ Singleton {
         return ToplevelManager.toplevels.values.some(t => re.test(t.appId || ""));
     }
 
+    function raise(re) {
+        const t = ToplevelManager.toplevels.values.find(w => re.test(w.appId || ""));
+        if (t)
+            t.activate();
+        return !!t;
+    }
+
     function openDiscord() {
         Popups.close();
+        if (raise(/^(discord|vesktop|webcord)$/i))
+            return;
         if (hasWindow(/^(discord|vesktop|webcord)$/i))
             Hypr.focusClass("^(discord|vesktop|WebCord)$");
         else
@@ -70,6 +79,8 @@ Singleton {
     }
     function openTelegram() {
         Popups.close();
+        if (raise(/telegram|ayugram/i))
+            return;
         if (hasWindow(/telegram|ayugram/i))
             Hypr.focusClass("^(org.telegram.desktop|telegram-desktop|.*[Aa]yu[Gg]ram.*)$");
         else

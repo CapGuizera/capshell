@@ -38,3 +38,11 @@ hl.window_rule({
 	center = true,
 	size = "960 640",
 })
+
+-- messengers come to the front when opened again (tray icon, app launcher, notification),
+-- even if they are on another workspace (Hyprland ignores these requests by default)
+hl.window_rule({
+	name = "capshell_messengers_activate",
+	match = { class = "^(discord|vesktop|WebCord|org.telegram.desktop|telegram-desktop)$" },
+	focus_on_activate = true,
+})
