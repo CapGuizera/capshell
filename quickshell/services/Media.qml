@@ -239,7 +239,7 @@ Singleton {
     Process {
         id: cava
         running: root.visualizerUsers > 0 && !Config.demo
-        command: ["sh", "-c", "mkdir -p \"$1\" && printf '%s\\n' '[general]' 'bars = 32' 'framerate = 30' '[output]' 'method = raw' 'raw_target = /dev/stdout' 'data_format = ascii' 'ascii_max_range = 100' 'bar_delimiter = 59' 'frame_delimiter = 10' > \"$1/cava.conf\" && exec cava -p \"$1/cava.conf\"", "sh", Config.cacheDir]
+        command: ["sh", "-c", "mkdir -p \"$1\" && printf '%s\\n' '[general]' 'bars = 32' 'framerate = 30' '[output]' 'method = raw' 'raw_target = /dev/stdout' 'data_format = ascii' 'ascii_max_range = 100' 'bar_delimiter = 59' 'frame_delimiter = 10' > \"$1/cava.conf\" && exec setpriv --pdeathsig TERM cava -p \"$1/cava.conf\"", "sh", Config.cacheDir]
         stdout: SplitParser {
             onRead: data => {
                 const v = data.split(";").filter(x => x !== "").map(x => parseInt(x) / 100);

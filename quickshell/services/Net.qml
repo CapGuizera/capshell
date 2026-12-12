@@ -255,7 +255,8 @@ Singleton {
     Process {
         id: monitor
         running: !Config.demo
-        command: ["nmcli", "monitor"]
+        // dies with the bar even if the bar is killed without cleanup
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         stdout: SplitParser {
             onRead: debounce.restart()
         }
