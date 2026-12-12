@@ -12,7 +12,8 @@ import qs.popups
 ShellRoot {
     id: root
 
-    readonly property var screensUsed: Config.onlyScreen ? Quickshell.screens.filter(s => s.name === Config.onlyScreen) : Quickshell.screens
+    // "excludeScreens" in config.json: outputs that never get a bar (e.g. a headless/streaming output)
+    readonly property var screensUsed: Config.onlyScreen ? Quickshell.screens.filter(s => s.name === Config.onlyScreen) : Quickshell.screens.filter(s => (Config.get("excludeScreens") || []).indexOf(s.name) < 0)
 
     // screenshots only (CAPSHELL_WALL=image): paints a background on the test output
     Variants {

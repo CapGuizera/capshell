@@ -5,6 +5,7 @@
     "showSeconds": false,
     "avatar": "",
     "tray": true,
+    "excludeScreens": [],
     "weather": {
         "city": "",
         "latitude": null,

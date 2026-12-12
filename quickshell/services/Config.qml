@@ -26,6 +26,7 @@ Singleton {
             showSeconds: false,
             avatar: "",                // empty = ~/.config/capshell/avatar.png, then ~/.face
             tray: true,                // tray icons (nm-applet, Discord...) behind the chevron
+            excludeScreens: [],        // output names that never get a bar, e.g. ["HEADLESS-2"]
             weather: { city: "", latitude: null, longitude: null, units: "metric" },
             messengers: {
                 capture: true,         // keep Discord/Telegram notifications for the popup

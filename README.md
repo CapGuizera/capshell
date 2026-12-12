@@ -219,6 +219,7 @@ Everything is optional. Edit with `capshell config` (or open `~/.config/capshell
     "showSeconds": false,
     "avatar": "",                // picture path; empty = ~/.config/capshell/avatar.png, then ~/.face
     "tray": true,                // system tray behind the chevron
+    "excludeScreens": [],        // outputs that never get a bar, e.g. ["HEADLESS-2"]
     "weather": {
         "city": "",              // e.g. "Lisbon". Empty = approximate city from your IP
         "latitude": null,        // or exact coordinates

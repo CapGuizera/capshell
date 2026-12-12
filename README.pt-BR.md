@@ -219,6 +219,7 @@ Tudo é opcional. Edite com `capshell config` (ou abra `~/.config/capshell/confi
     "showSeconds": false,
     "avatar": "",                // foto do usuário; vazio = ~/.config/capshell/avatar.png, depois ~/.face
     "tray": true,                // bandeja do sistema atrás da setinha
+    "excludeScreens": [],        // monitores que nunca recebem barra, ex.: ["HEADLESS-2"]
     "weather": {
         "city": "",              // ex.: "Curitiba". Vazio = cidade aproximada pelo IP
         "latitude": null,        // ou coordenadas exatas
