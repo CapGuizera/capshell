@@ -19,7 +19,8 @@
     },
     "vpn": {
         "openvpnList": "~/.capvpn_list",
-        "openvpn": []
+        "openvpn": [],
+        "auth": "sudo"
     },
     "media": {
         "hdCovers": true,

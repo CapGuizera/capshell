@@ -193,7 +193,7 @@ O popup de VPN mostra:
    - um arquivo de lista, uma linha `nome|/caminho/arquivo.ovpn` por perfil, por padrão `~/.capvpn_list` (o mesmo formato do script CapVPN), e/ou
    - `"vpn": { "openvpn": [...] }` no `config.json`.
 
-   Ao clicar num perfil, o sistema pede a sua senha (janela do polkit), derruba o outro perfil OpenVPN se houver um rodando e sobe o novo em segundo plano. O popup mostra *Conectando…* até o túnel pegar IP, e depois o IP e um cronômetro. O log fica em `$XDG_RUNTIME_DIR/capshell-openvpn.log`. Só os processos OpenVPN dos perfis da sua lista são derrubados, nunca os do NetworkManager.
+   Ao clicar num perfil, a senha é pedida no próprio popup (vai direto para o `sudo`, como no script CapVPN, e não é guardada; se o sudo já estiver liberado, conecta sem pedir), derruba o outro perfil OpenVPN se houver um rodando e sobe o novo em segundo plano. O popup mostra *Conectando…* até o túnel pegar IP, e depois o IP e um cronômetro. O log fica em `$XDG_RUNTIME_DIR/capshell-openvpn.log`. Só os processos OpenVPN dos perfis da sua lista são derrubados, nunca os do NetworkManager.
 3. **Outros túneis** (ZeroTier, Tailscale, um WireGuard que você subiu na mão) aparecem como **só leitura**: a barra nunca mexe neles.
 
 Exemplo de `~/.capvpn_list`:
@@ -203,7 +203,7 @@ HTB Academy|/home/voce/vpn/academy.ovpn
 HTB Labs|/home/voce/vpn/lab_voce.ovpn
 ```
 
-Precisa do `openvpn` (`sudo pacman -S openvpn`) e de um agente do polkit (o HyDE já traz o `hyprpolkitagent`).
+Precisa do `openvpn` (`sudo pacman -S openvpn`). Prefere a janela de senha do sistema? Use `"vpn": { "auth": "polkit" }` (usa o `pkexec` e um agente do polkit, como o `hyprpolkitagent` do HyDE).
 
 ---
 
@@ -233,7 +233,8 @@ Tudo é opcional. Edite com `capshell config` (ou abra `~/.config/capshell/confi
     },
     "vpn": {
         "openvpnList": "~/.capvpn_list",
-        "openvpn": []            // ex.: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+        "openvpn": [],           // ex.: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+        "auth": "sudo"           // "sudo" (senha digitada no popup) ou "polkit" (janela do sistema)
     },
     "media": {
         "hdCovers": true,        // capas em HD no YouTube / YouTube Music (de i.ytimg.com)
@@ -312,7 +313,7 @@ Alguns apps só registram o ícone quando abrem. Feche e abra o app de novo.
 Por padrão a cidade vem do seu IP. Defina `"city"` (ou latitude/longitude) no `config.json`.
 
 **Cliquei num perfil OpenVPN e nada aconteceu.**
-Precisa de um agente do polkit rodando para mostrar a janela de senha (o HyDE sobe o `hyprpolkitagent`). Confira se o `openvpn` está instalado e veja `$XDG_RUNTIME_DIR/capshell-openvpn.log`.
+Confira se o `openvpn` está instalado e se o seu usuário pode usar `sudo`. Com `"auth": "polkit"`, precisa de um agente do polkit rodando (o HyDE sobe o `hyprpolkitagent`). Depois e veja `$XDG_RUNTIME_DIR/capshell-openvpn.log`.
 
 **Minha config do Hyprland ainda é a antiga (`hyprland.conf`, sem `hyprland.lua`).**
 O instalador percebe isso e acrescenta um bloco no `~/.config/hypr/userprefs.conf` no lugar da linha Lua.

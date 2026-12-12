@@ -123,7 +123,9 @@ Singleton {
         }
     }
 
-    // ---- OpenVPN (CapVPN profiles). Needs root: pkexec shows the polkit password dialog.
+    // ---- OpenVPN (CapVPN profiles). Needs root, like CapVPN: "sudo" (default) asks for the
+    // password inside the VPN popup and feeds it to sudo's stdin; "polkit" uses pkexec and
+    // the system password dialog ("vpn.auth" in config.json).
     // Only the openvpn processes of known profiles are stopped, never NetworkManager's.
     readonly property string ovpnLog: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/capshell-openvpn.log"
     readonly property string ovpnScript: 'for p in $3; do kill "$p" 2>/dev/null; done; '
@@ -132,6 +134,10 @@ Singleton {
         + 'openvpn --cd "$(dirname "$1")" --config "$1" --daemon --log "$2" --verb 3 || exit 3; '
         + 'chown "$4" "$2" 2>/dev/null; exit 0'
     property real ovpnStarted: 0
+    // profile (config path, or "__down" to disconnect) waiting for the sudo password
+    property string authFor: ""
+    property bool authFailed: false
+    readonly property bool usePolkit: Config.get("vpn.auth") === "polkit"
 
     function ovpnPids() {
         let out = [];
@@ -139,31 +145,84 @@ Singleton {
             out = out.concat(p.pids ?? []);
         return out.filter(x => /^[0-9]+$/.test(String(x))).join(" ");
     }
-    function ovpnRun(config) {
+    function ovpnArgs(config) {
+        return ["/bin/sh", "-c", ovpnScript, "capshell-openvpn", config, ovpnLog, ovpnPids(), Quickshell.env("USER") || ""];
+    }
+    // password === undefined: try without asking (pkexec, or sudo -n if sudo is already unlocked)
+    function ovpnRun(config, password) {
         if (Config.demo)
             return;
         error = "";
-        connecting = config || "__down";
-        const p = runner.createObject(root, {
-            command: ["pkexec", "/bin/sh", "-c", ovpnScript, "capshell-openvpn", config, ovpnLog, ovpnPids(), Quickshell.env("USER") || ""]
-        });
+        const key = config || "__down";
+        connecting = key;
+        let cmd;
+        if (usePolkit)
+            cmd = ["pkexec"].concat(ovpnArgs(config));
+        else if (password === undefined)
+            cmd = ["sudo", "-n", "--"].concat(ovpnArgs(config));
+        else
+            cmd = ["sudo", "-S", "-p", "", "--"].concat(ovpnArgs(config));
+        const p = sudoRunner.createObject(root, { command: cmd, secret: password === undefined ? "" : password + "\n" });
+        password = "";
         p.done.connect(function (code, err) {
             p.destroy();
-            if (code === 126 || code === 127) {
+            const needsPass = /password is required|a terminal is required|askpass/i.test(err);
+            const wrongPass = /incorrect password|Sorry, try again|no password was provided/i.test(err);
+            if (!root.usePolkit && code !== 0 && (needsPass || wrongPass)) {
+                root.connecting = "";
+                root.authFailed = wrongPass;
+                root.authFor = key;          // the popup shows the password field
+            } else if (root.usePolkit && (code === 126 || code === 127)) {
                 root.connecting = "";
                 root.error = Lang.tr("Authentication cancelled");
             } else if (code !== 0) {
                 root.connecting = "";
+                root.authFor = "";
                 root.error = Lang.tr("OpenVPN failed to start") + " · " + root.ovpnLog;
-            } else if (config) {
-                root.ovpnStarted = Date.now();
-                ovpnPoll.start();
             } else {
-                root.connecting = "";
+                root.authFor = "";
+                root.authFailed = false;
+                if (config) {
+                    root.ovpnStarted = Date.now();
+                    ovpnPoll.start();
+                } else {
+                    root.connecting = "";
+                }
             }
             root.refresh();
         });
         p.running = true;
+    }
+    function submitPassword(password) {
+        const key = authFor;
+        if (key === "")
+            return;
+        authFailed = false;
+        ovpnRun(key === "__down" ? "" : key, password);
+    }
+    function cancelAuth() {
+        authFor = "";
+        authFailed = false;
+        connecting = "";
+    }
+    Component {
+        id: sudoRunner
+        Process {
+            id: sp
+            property string secret: ""
+            signal done(int code, string err)
+            stdinEnabled: true
+            stderr: StdioCollector {
+                id: spErr
+            }
+            onStarted: {
+                if (secret !== "")
+                    write(secret);
+                secret = "";
+                stdinEnabled = false;   // EOF: a wrong password fails instead of waiting
+            }
+            onExited: (code, status) => Qt.callLater(() => sp.done(code, spErr.text))
+        }
     }
     function ovpnUp(config) {
         ovpnRun(config);
@@ -280,8 +339,11 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
-    Component.onCompleted: if (Config.demo)
-        updateSince()
+    Component.onCompleted: if (Config.demo) {
+        updateSince();
+        if (Quickshell.env("CAPSHELL_DEMO_AUTH") === "1")
+            authFor = "/demo/lab-eu.ovpn";
+    }
 
     readonly property var demoData: ({
             primary: { type: "wifi", name: "Home-5G", dev: "wlan0", ip: "192.168.1.24", signal: 82 },

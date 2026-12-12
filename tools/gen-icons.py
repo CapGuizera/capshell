@@ -24,7 +24,7 @@ square-terminal folder music music-2 sun-moon blend layers panel-top rotate-ccw 
 external-link lock-keyhole disc-3 snowflake cloud-sun-rain cloud-moon-rain usb plug
 message-circle send circle-dot keyboard-music printer camera watch tablet-smartphone
 cable link unlink search scan-eye dot circle loader-circle panels-top-left
-menu pencil pipette swatch-book paintbrush hash server key-round power-off plug-zap shield-off
+menu pencil eye-off pipette swatch-book paintbrush hash server key-round power-off plug-zap shield-off
 """.split()
 
 SIMPLE = {"archlinux": "arch", "discord": "discord", "telegram": "telegram",

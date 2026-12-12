@@ -35,7 +35,8 @@ Singleton {
             },
             vpn: {
                 openvpnList: "~/.capvpn_list", // "name|/path/file.ovpn" per line (CapVPN format)
-                openvpn: []                    // or list them here: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+                openvpn: [],                   // or list them here: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+                auth: "sudo"                   // "sudo" (password typed in the popup) or "polkit" (system dialog)
             },
             media: {
                 hdCovers: true,        // YouTube / YouTube Music: use the HD thumbnail as cover

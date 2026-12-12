@@ -65,6 +65,90 @@ PopupCard {
         }
     }
 
+    // sudo password, asked inside the popup (OpenVPN profiles)
+    Card {
+        id: auth
+        visible: Net.authFor !== ""
+        Layout.fillWidth: true
+        implicitHeight: authCol.implicitHeight + 24
+        color: Theme.alpha(Theme.accent, 0.07)
+        border.color: Net.authFailed ? Theme.alpha(Theme.bad, 0.45) : Theme.alpha(Theme.accent, 0.25)
+        readonly property var target: Net.openvpn.find(p => p.config === Net.authFor) ?? null
+        onVisibleChanged: if (visible)
+            Qt.callLater(() => pass.focusField())
+
+        ColumnLayout {
+            id: authCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 12
+            spacing: 10
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Rectangle {
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    radius: 10
+                    color: Net.authFailed ? Theme.alpha(Theme.bad, 0.18) : Theme.alpha(Theme.accent, 0.18)
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "lock-keyhole"
+                        size: 15
+                        color: Net.authFailed ? Theme.bad : Theme.accent
+                    }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+                    Txt {
+                        Layout.fillWidth: true
+                        text: Lang.tr("Administrator password")
+                        font.weight: Font.DemiBold
+                    }
+                    Txt {
+                        Layout.fillWidth: true
+                        text: Net.authFailed ? Lang.tr("Wrong password, try again")
+                            : Net.authFor === "__down" ? Lang.tr("To disconnect the VPN")
+                            : Lang.tr("To connect") + " " + (auth.target?.name ?? "")
+                        font.pixelSize: 11
+                        color: Net.authFailed ? Theme.bad : Theme.textDim
+                    }
+                }
+                // close
+                Rectangle {
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    radius: 7
+                    color: xm.containsMouse ? Theme.hover : "transparent"
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "x"
+                        size: 13
+                        color: Theme.textDim
+                    }
+                    MouseArea {
+                        id: xm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Net.cancelAuth()
+                    }
+                }
+            }
+            PasswordField {
+                id: pass
+                Layout.fillWidth: true
+                buttonText: Net.authFor === "__down" ? Lang.tr("Disconnect") : Lang.tr("Connect")
+                busy: Net.connecting !== "" && Net.connecting === Net.authFor
+                failed: Net.authFailed
+                onSubmitted: t => Net.submitPassword(t)
+                onCancelled: Net.cancelAuth()
+            }
+        }
+    }
+
     SectionLabel {
         visible: Net.vpns.length > 0 || Net.openvpn.length === 0
         text: Lang.tr("Profiles")

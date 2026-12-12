@@ -129,52 +129,20 @@ PopupCard {
                         Net.connect(modelData.ssid, "");
                 }
             }
-            RowLayout {
+            PasswordField {
                 visible: root.asking === modelData.ssid
                 Layout.fillWidth: true
                 Layout.leftMargin: 8
                 Layout.rightMargin: 4
-                spacing: 6
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 30
-                    radius: 8
-                    color: Theme.card
-                    border.width: 1
-                    border.color: pw.activeFocus ? Theme.accent : Theme.cardBorder
-                    TextInput {
-                        id: pw
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        verticalAlignment: TextInput.AlignVCenter
-                        echoMode: TextInput.Password
-                        color: Theme.text
-                        font.family: Theme.sans
-                        font.pixelSize: 12
-                        clip: true
-                        onVisibleChanged: if (visible)
-                            forceActiveFocus()
-                        onAccepted: {
-                            Net.connect(modelData.ssid, text);
-                            root.asking = "";
-                        }
-                        Txt {
-                            visible: pw.text === ""
-                            text: Lang.tr("Password")
-                            color: Theme.textFaint
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
+                Layout.topMargin: 2
+                Layout.bottomMargin: 4
+                onVisibleChanged: if (visible)
+                    Qt.callLater(focusField)
+                onSubmitted: t => {
+                    Net.connect(modelData.ssid, t);
+                    root.asking = "";
                 }
-                PillButton {
-                    text: Lang.tr("Connect")
-                    active: true
-                    onClicked: {
-                        Net.connect(modelData.ssid, pw.text);
-                        root.asking = "";
-                    }
-                }
+                onCancelled: root.asking = ""
             }
         }
     }

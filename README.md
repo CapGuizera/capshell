@@ -193,7 +193,7 @@ The VPN popup lists:
    - a list file, one `name|/path/file.ovpn` per line, `~/.capvpn_list` by default (the same format used by the CapVPN script), and/or
    - `"vpn": { "openvpn": [...] }` in `config.json`.
 
-   Clicking a profile asks for your password in the system dialog (polkit), stops the other OpenVPN profile if one is running and starts the new one in the background. The popup shows *Connecting…* until the tunnel gets its IP, then the IP and a timer. The log goes to `$XDG_RUNTIME_DIR/capshell-openvpn.log`. Only OpenVPN processes of your listed profiles are ever stopped, never NetworkManager's.
+   Clicking a profile asks for your password right in the popup (it goes straight to `sudo`, like the CapVPN script, and is never stored; if sudo is already unlocked it connects without asking), stops the other OpenVPN profile if one is running and starts the new one in the background. The popup shows *Connecting…* until the tunnel gets its IP, then the IP and a timer. The log goes to `$XDG_RUNTIME_DIR/capshell-openvpn.log`. Only OpenVPN processes of your listed profiles are ever stopped, never NetworkManager's.
 3. **Other tunnels** (ZeroTier, Tailscale, a WireGuard you started by hand) are shown **read-only**: the bar never touches them.
 
 Example `~/.capvpn_list`:
@@ -203,7 +203,7 @@ HTB Academy|/home/you/vpn/academy.ovpn
 HTB Labs|/home/you/vpn/lab_you.ovpn
 ```
 
-Needs `openvpn` (`sudo pacman -S openvpn`) and a polkit agent (HyDE ships `hyprpolkitagent`).
+Needs `openvpn` (`sudo pacman -S openvpn`). Prefer the system password dialog? Set `"vpn": { "auth": "polkit" }` (uses `pkexec` and a polkit agent such as HyDE's `hyprpolkitagent`).
 
 ---
 
@@ -233,7 +233,8 @@ Everything is optional. Edit with `capshell config` (or open `~/.config/capshell
     },
     "vpn": {
         "openvpnList": "~/.capvpn_list",
-        "openvpn": []            // e.g. [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+        "openvpn": [],           // e.g. [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+        "auth": "sudo"           // "sudo" (password typed in the popup) or "polkit" (system dialog)
     },
     "media": {
         "hdCovers": true,        // HD covers for YouTube / YouTube Music (from i.ytimg.com)
@@ -312,7 +313,7 @@ Some apps only register their icon when they start. Close and reopen the app.
 By default the city comes from your IP. Set `"city"` (or latitude/longitude) in `config.json`.
 
 **Clicking an OpenVPN profile does nothing.**
-A polkit agent must be running to show the password dialog (HyDE starts `hyprpolkitagent`). Check that `openvpn` is installed and look at `$XDG_RUNTIME_DIR/capshell-openvpn.log`.
+Check that `openvpn` is installed and that your user can use `sudo`. With `"auth": "polkit"` a polkit agent must be running (HyDE starts `hyprpolkitagent`). Then and look at `$XDG_RUNTIME_DIR/capshell-openvpn.log`.
 
 **My Hyprland config is the old one (`hyprland.conf`, no `hyprland.lua`).**
 The installer notices and adds a block to `~/.config/hypr/userprefs.conf` instead of the Lua line.
