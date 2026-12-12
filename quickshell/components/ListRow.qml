@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Linha clicavel de lista (redes, dispositivos, saidas de audio...).
+// Clickable list row (networks, devices, audio outputs...).
 Rectangle {
     id: root
     property string icon: ""
-    property string iconFill: ""     // icone de marca (preenchido) em vez de traco
+    property string iconFill: ""     // brand icon (filled) instead of a stroke icon
     property string text: ""
     property string sub: ""
     property string trailing: ""

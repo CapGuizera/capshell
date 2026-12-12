@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""capshell - clima via Open-Meteo (gratis, sem chave).
+"""capshell - weather from Open-Meteo (free, no API key).
 
-Localizacao, nesta ordem:
-  1. latitude/longitude em ~/.config/capshell/config.json  ("weather": {...})
-  2. "city" no mesmo arquivo (geocoding do Open-Meteo)
-  3. localizacao aproximada pelo IP (ipinfo.io), guardada por 24 h
+Location, in this order:
+  1. latitude/longitude in ~/.config/capshell/config.json  ("weather": {...})
+  2. "city" in the same file (Open-Meteo geocoding)
+  3. approximate location from the IP address (ipinfo.io), cached for 24 h
 
-Imprime um JSON normalizado e grava copia em ~/.cache/capshell/weather.json.
+Prints normalized JSON and keeps a copy in ~/.cache/capshell/weather.json.
 """
 import json
 import os
@@ -54,7 +54,7 @@ def location(conf):
         q = urllib.parse.urlencode({"name": city.split(",")[0], "count": 1, "format": "json"})
         res = get("https://geocoding-api.open-meteo.com/v1/search?" + q).get("results") or []
         if not res:
-            raise RuntimeError(f"cidade nao encontrada: {city}")
+            raise RuntimeError(f"city not found: {city}")
         lat, lon, name = res[0]["latitude"], res[0]["longitude"], res[0]["name"]
     else:
         ip = get("https://ipinfo.io/json")
@@ -127,5 +127,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception as e:  # sem rede, API fora etc.: a barra mostra o ultimo cache
+    except Exception as e:  # no network, API down, etc.: the bar shows the last cache
         print(json.dumps({"ok": False, "error": str(e)}))

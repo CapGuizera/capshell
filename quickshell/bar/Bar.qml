@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// A barra: pilulas flutuantes no topo de cada monitor.
+// The bar: floating pills at the top of each monitor.
 PanelWindow {
     id: bar
     required property var modelData
@@ -32,7 +32,7 @@ PanelWindow {
         return Popups.current === name && Popups.screen === bar.modelData && (extra === undefined || (name === "dashboard" ? Popups.tab === extra : Popups.msgApp === extra));
     }
 
-    // Cafeina: segura o hypridle enquanto ligada
+    // Caffeine: holds hypridle off while enabled
     IdleInhibitor {
         window: bar
         enabled: Sys.caffeine
@@ -44,7 +44,7 @@ PanelWindow {
         anchors.leftMargin: Theme.barMargin + 2
         anchors.rightMargin: Theme.barMargin + 2
 
-        // ---------------- esquerda
+        // ---------------- left
         RowLayout {
             anchors.left: parent.left
             spacing: 8
@@ -57,10 +57,9 @@ PanelWindow {
                     icon: "arch"
                     iconSize: 15
                     iconColor: Theme.accent
-                    active: bar.isOpen("hyde")
+                    active: bar.isOpen("hyde") && Popups.anchorItem === archBtn
                     onClicked: bar.pop("hyde", archBtn)
                     onRightClicked: Config.run(Config.get("commands.launcher"))
-                    Component.onCompleted: Popups.registerAnchor(bar.modelData, "hyde", archBtn)
                 }
                 Rectangle {
                     implicitWidth: 1
@@ -77,7 +76,7 @@ PanelWindow {
             WindowTitle {}
         }
 
-        // ---------------- centro
+        // ---------------- center
         Pill {
             id: clockPill
             anchors.horizontalCenter: parent.horizontalCenter
@@ -109,7 +108,7 @@ PanelWindow {
             }
         }
 
-        // ---------------- direita
+        // ---------------- right
         RowLayout {
             anchors.right: parent.right
             spacing: 8
@@ -203,6 +202,14 @@ PanelWindow {
                     icon: "settings"
                     active: bar.isOpen("dashboard", "settings")
                     onClicked: bar.pop("dashboard", setBtn, "settings")
+                }
+                PillButton {
+                    id: menuBtn
+                    icon: "menu"
+                    active: bar.isOpen("hyde") && Popups.anchorItem === menuBtn
+                    onClicked: bar.pop("hyde", menuBtn)
+                    onRightClicked: Config.run(Config.get("commands.launcher"))
+                    Component.onCompleted: Popups.registerAnchor(bar.modelData, "hyde", menuBtn)
                 }
                 PillButton {
                     icon: "power"

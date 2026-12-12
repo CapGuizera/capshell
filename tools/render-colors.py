@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Gera ~/.cache/hyde/wallbash/capshell.json uma vez, sem rodar scripts do HyDE.
+"""Renders ~/.cache/hyde/wallbash/capshell.json once, without running HyDE scripts.
 
-Le as cores atuais do cache do HyDE (wall.dcol, e theme.dcol do tema quando o
-wallbash esta desligado) e aplica o template capshell.dcol. Depois disso o
-proprio HyDE regenera o arquivo a cada troca de tema/wallpaper.
+Reads the current colors from HyDE's cache (wall.dcol, plus the theme's theme.dcol when
+wallbash is off) and applies the capshell.dcol template. After that HyDE itself
+re-renders the file on every theme/wallpaper change.
 
-Uso: render-colors.py <template.dcol>
+Usage: render-colors.py <template.dcol>
 """
 import os
 import re
@@ -38,7 +38,7 @@ def main():
     if mode_flag == 0 and theme:
         dcol.update(parse(f"{CONF}/hyde/themes/{theme}/theme.dcol"))
     if not dcol.get("dcol_pry1"):
-        sys.exit("cores do HyDE nao encontradas em " + CACHE + "/wall.dcol")
+        sys.exit("HyDE colors not found in " + CACHE + "/wall.dcol")
 
     mode = dcol.get("dcol_mode", "dark")
     invert = (mode_flag == 2 and mode == "light") or (mode_flag == 3 and mode == "dark")
@@ -57,7 +57,7 @@ def main():
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w") as f:
         f.write(out)
-    print("cores ->", dest)
+    print("colors ->", dest)
 
 
 if __name__ == "__main__":

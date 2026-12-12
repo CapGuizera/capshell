@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Musica tocando: fonte + titulo + play/pause, com linha de progresso embaixo.
+// Now playing: source + title + play/pause, with a progress line below.
 Pill {
     id: root
     property var bar
@@ -48,7 +48,7 @@ Pill {
         }
     }
 
-    // linha de progresso (ou animacao indeterminada quando o player nao informa a duracao)
+    // progress line (or an indeterminate animation when the player reports no length)
     Item {
         parent: root
         anchors.left: parent.left

@@ -1,10 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.components
 
-// Menu do HyDE (o mesmo do botao da waybar), em duas colunas:
-// categorias a esquerda, acoes da categoria a direita.
+// HyDE menu (same actions as the Waybar button), two columns:
+// categories on the left, the category's actions on the right.
 PopupCard {
     id: root
     padding: 8
@@ -15,7 +16,7 @@ PopupCard {
             easing.type: Easing.OutCubic
         }
     }
-    property string cat: Config.demo ? "eyecare" : ""
+    property string cat: Config.demo ? (Quickshell.env("CAPSHELL_HYDECAT") || "colors") : ""
 
     function run(cmd) {
         Popups.close();
@@ -33,7 +34,9 @@ PopupCard {
                 { icon: "layers", label: "Select theme", cmd: "hyde-shell themeselect" },
                 { icon: "chevron-right", label: "Next theme", cmd: "hyde-shell themeswitch -n" },
                 { icon: "chevron-left", label: "Previous theme", cmd: "hyde-shell themeswitch -p" },
-                { icon: "external-link", label: "More themes", cmd: "hyde-shell app -T -- hydectl theme import" }] },
+                { icon: "external-link", label: "More themes", cmd: "hyde-shell app -T -- hydectl theme import" },
+                { icon: "paintbrush", label: "Wallbash mode", cmd: "hyde-shell wallbashtoggle -m" }] },
+        { id: "colors", icon: "swatch-book", label: "Bar colors", items: [] },
         { id: "bar", icon: "panel-top", label: "Bar", items: [
                 { icon: "rotate-ccw", label: "Reload capshell", cmd: "capshell restart" },
                 { icon: "settings", label: "Edit config", cmd: "capshell config" },
@@ -47,7 +50,7 @@ PopupCard {
     RowLayout {
         spacing: 8
 
-        // ---------------- categorias
+        // ---------------- categories
         ColumnLayout {
             id: left
             Layout.alignment: Qt.AlignTop
@@ -99,7 +102,7 @@ PopupCard {
             color: Theme.panelBorder
         }
 
-        // ---------------- acoes
+        // ---------------- actions
         ColumnLayout {
             id: right
             visible: root.cat !== ""
@@ -123,7 +126,17 @@ PopupCard {
                 }
             }
 
-            // Eye care: hyprsunset (temperatura e gama) + shaders
+            // Bar colors
+            ColorPicker {
+                visible: root.cat === "colors"
+                Layout.preferredWidth: 250
+                Layout.leftMargin: 10
+                Layout.rightMargin: 8
+                Layout.bottomMargin: 8
+                Layout.topMargin: 2
+            }
+
+            // Eye care: hyprsunset (temperature and gamma) + shaders
             ColumnLayout {
                 visible: root.cat === "eyecare"
                 Layout.preferredWidth: 250

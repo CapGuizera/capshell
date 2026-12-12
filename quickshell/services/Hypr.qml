@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Comandos para o Hyprland que funcionam com a config em Lua (HyDE novo, onde
-// "hyprctl dispatch workspace N" da erro) e tambem com a config antiga (hyprlang).
+// Hyprland commands that work with the Lua config (new HyDE, where
+// "hyprctl dispatch workspace N" fails) and with the older hyprlang config.
 Singleton {
     id: root
 

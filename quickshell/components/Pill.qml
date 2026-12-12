@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Pilula da barra: fundo translucido, borda fina, conteudo em linha.
+// Bar pill: translucent background, thin border, content in a row.
 Rectangle {
     id: root
     default property alias content: row.data

@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// Workspaces 1..N (sempre visiveis) + qualquer outra ocupada.
+// Workspaces 1..N (always visible) + any other occupied one.
 RowLayout {
     id: root
     property var monitor: null
@@ -66,7 +66,7 @@ RowLayout {
         }
     }
 
-    // rolar o mouse em cima troca de workspace
+    // scrolling over it switches workspaces
     WheelHandler {
         target: null
         onWheel: e => Hypr.workspace(e.angleDelta.y > 0 ? "e-1" : "e+1")

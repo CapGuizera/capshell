@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bluetooth (BlueZ). Se o radio estiver bloqueado pelo rfkill, o adaptador nem
-// aparece: ligar desbloqueia primeiro.
+// Bluetooth (BlueZ). If the radio is blocked by rfkill the adapter does not even
+// show up: turning it on unblocks it first.
 Singleton {
     id: root
 

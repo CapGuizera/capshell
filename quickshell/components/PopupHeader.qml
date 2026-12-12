@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Cabecalho dos popups pequenos: icone + titulo ... [extra] [interruptor]
+// Header of the small popups: icon + title ... [extra] [switch]
 RowLayout {
     id: root
     property string icon: ""

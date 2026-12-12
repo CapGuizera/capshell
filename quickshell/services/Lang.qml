@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Textos da interface em ingles e portugues. "language" no config.json escolhe;
-// "auto" segue o $LANG.
+// Interface strings in English and Portuguese. "language" in config.json picks one;
+// "auto" follows $LANG.
 Singleton {
     id: root
 
@@ -27,6 +27,22 @@ Singleton {
             "Nothing playing": "Nada tocando",
             "Open a player or YouTube Music in the browser": "Abra um player ou o YouTube Music no navegador",
             "Sources": "Fontes",
+            "Authentication cancelled": "Autenticação cancelada",
+            "OpenVPN failed to start": "O OpenVPN não iniciou",
+            "Tunnel did not come up": "O túnel não subiu",
+            "OpenVPN exited": "O OpenVPN encerrou",
+            "Disconnect": "Desconectar",
+            "Accent": "Destaque",
+            "Background": "Fundo",
+            "Tinted": "Tingido",
+            "Black": "Preto",
+            "e.g.": "ex.:",
+            "Apply": "Aplicar",
+            "Bar colors": "Cores da barra",
+            "Wallbash mode": "Modo do wallbash",
+            "Blue": "Azul", "Cyan": "Ciano", "Teal": "Verde-água", "Green": "Verde", "Lime": "Lima",
+            "Amber": "Âmbar", "Orange": "Laranja", "Red": "Vermelho", "Pink": "Rosa", "Magenta": "Magenta",
+            "Purple": "Roxo", "Silver": "Prata",
             "album art": "capa do álbum",
             "Online": "Aberto",
             "Not running": "Fechado",
@@ -133,7 +149,7 @@ Singleton {
         return root.code === "pt" ? (pt[s] ?? s) : s;
     }
 
-    // codigo WMO do Open-Meteo -> texto
+    // Open-Meteo WMO code -> text
     function weatherText(wmo) {
         const en = {
             0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog",

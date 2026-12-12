@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Qual popup esta aberto, em qual monitor e onde.
+// Which popup is open, on which monitor and where.
 Singleton {
     id: root
 
@@ -12,8 +12,10 @@ Singleton {
     property string msgApp: "discord"
     property real anchorX: 0
     property var screen: null
+    property var anchorItem: null   // the button that opened the current popup
 
     function open(name, item, scr, extra) {
+        anchorItem = item ?? null;
         if (item) {
             const p = item.mapToItem(null, item.width / 2, 0);
             anchorX = p.x;
@@ -39,7 +41,7 @@ Singleton {
         current = "";
     }
 
-    // itens da barra onde cada popup se ancora (usado pelo IPC: "qs ipc call capshell toggle wifi")
+    // bar items each popup anchors to (used by IPC: "qs ipc call capshell toggle network")
     property var anchors: ({})
     function registerAnchor(scr, name, item) {
         const k = scr?.name ?? "";

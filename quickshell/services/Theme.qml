@@ -3,31 +3,58 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Cores e fontes. As cores vem do wallbash do HyDE: o template
-// ~/.config/hyde/wallbash/always/capshell.dcol gera ~/.cache/hyde/wallbash/capshell.json
-// a cada troca de tema/wallpaper, e este arquivo e observado. Sem ele, usa a paleta padrao.
+// Colors and fonts.
+// "Wallpaper" colors come from HyDE's wallbash: the template ~/.config/hyde/wallbash/always/capshell.dcol
+// renders ~/.cache/hyde/wallbash/capshell.json on every theme/wallpaper change, and that file is watched.
+// The user can override the accent and the background in ~/.config/capshell/colors.json
+// (written by the color picker in the HyDE menu and in Settings).
 Singleton {
     id: root
 
     property var pal: ({})
+    property var custom: ({})
 
-    readonly property bool dark: (pal.mode ?? "dark") !== "light"
+    // ---- user choice: accent "wallpaper" or "#rrggbb"; background "wallpaper", "tinted" or "black"
+    readonly property string accentChoice: /^#[0-9a-fA-F]{6}$/.test(custom.accent ?? "") ? custom.accent.toLowerCase() : "wallpaper"
+    readonly property string backgroundChoice: ["tinted", "black"].indexOf(custom.background) >= 0 ? custom.background : "wallpaper"
 
-    // ---- paleta base
-    readonly property color base: pal.pry1 ?? "#0b0d17"
-    readonly property color base2: pal.pry2 ?? "#141827"
-    readonly property color text: pal.txt1 ?? "#dfe5f5"
-    readonly property color accent: pickAccent()
+    readonly property var presets: [
+        { name: "Blue", color: "#6aa8f7" }, { name: "Cyan", color: "#5cd0e6" }, { name: "Teal", color: "#4fd1b0" },
+        { name: "Green", color: "#7ddc8c" }, { name: "Lime", color: "#b9e06b" }, { name: "Amber", color: "#f2c45e" },
+        { name: "Orange", color: "#f59a5b" }, { name: "Red", color: "#f2737a" }, { name: "Pink", color: "#f28cc6" },
+        { name: "Magenta", color: "#e07bf2" }, { name: "Purple", color: "#a98cf7" }, { name: "Silver", color: "#c9d1dc" }
+    ]
+
+    function setColors(accent, background) {
+        const next = {
+            accent: accent === undefined ? accentChoice : accent,
+            background: background === undefined ? backgroundChoice : background
+        };
+        custom = next;
+        colorsFile.setText(JSON.stringify(next, null, 4) + "\n");
+    }
+
+    readonly property bool wallDark: (pal.mode ?? "dark") !== "light"
+    readonly property bool dark: backgroundChoice !== "wallpaper" || wallDark
+
+    // ---- base palette
+    readonly property color wallAccent: pickAccent()
+    readonly property color accent: accentChoice !== "wallpaper" ? accentChoice : wallAccent
+    readonly property color base: backgroundChoice === "tinted" ? mix(Qt.color("#07090e"), accent, 0.07)
+        : backgroundChoice === "black" ? "#09090b" : (pal.pry1 ?? "#0b0d17")
+    readonly property color base2: backgroundChoice === "wallpaper" ? (pal.pry2 ?? "#141827") : mix(base, text, 0.06)
+    readonly property color text: backgroundChoice === "tinted" ? mix(Qt.color("#e9edf5"), accent, 0.08)
+        : backgroundChoice === "black" ? "#e6e8ec" : (pal.txt1 ?? "#dfe5f5")
 
     function pickAccent() {
-        // cor de destaque: um tom claro e saturado do proprio tema
+        // accent color: a light, saturated tone from the theme itself
         const c = [pal.a1_8, pal.a3_8, pal.a2_8, pal.a4_8, pal.a1_7].filter(x => !!x);
         if (!c.length)
             return "#8fb2ff";
         let best = c[0], score = -1;
         for (const h of c) {
             const q = Qt.color(h);
-            const s = q.hsvSaturation * (dark ? q.hsvValue : 1 - q.hsvValue * 0.5);
+            const s = q.hsvSaturation * (wallDark ? q.hsvValue : 1 - q.hsvValue * 0.5);
             if (s > score + 0.08) {
                 best = h;
                 score = s;
@@ -43,7 +70,7 @@ Singleton {
         return Qt.rgba(a.r * (1 - t) + b.r * t, a.g * (1 - t) + b.g * t, a.b * (1 - t) + b.b * t, a.a * (1 - t) + b.a * t);
     }
 
-    // ---- superficies (todas translucidas: o Hyprland desfoca o que esta atras)
+    // ---- surfaces (all translucent: Hyprland blurs what is behind)
     readonly property color pill: alpha(mix(base, text, 0.03), 0.78)
     readonly property color pillBorder: alpha(text, 0.07)
     readonly property color panel: alpha(mix(base, text, 0.035), 0.86)
@@ -54,17 +81,17 @@ Singleton {
     readonly property color selected: alpha(accent, 0.15)
     readonly property color track: alpha(text, 0.09)
 
-    // ---- texto
+    // ---- text
     readonly property color textDim: alpha(text, 0.62)
     readonly property color textFaint: alpha(text, 0.36)
     readonly property color onAccent: dark ? mix(base, "#000000", 0.2) : "#ffffff"
 
-    // ---- cores fixas de estado
+    // ---- fixed status colors
     readonly property color good: "#7ddc9a"
     readonly property color warn: "#f2c86b"
     readonly property color bad: "#f2777a"
 
-    // ---- fontes
+    // ---- fonts
     readonly property string sans: pickFont(["Inter Variable", "Inter", "Cantarell", "Noto Sans", "sans-serif"])
     readonly property string mono: pickFont(["JetBrains Mono", "JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font Mono", "monospace"])
 
@@ -76,7 +103,7 @@ Singleton {
         return list[list.length - 1];
     }
 
-    // ---- medidas
+    // ---- sizes
     readonly property int barHeight: 34
     readonly property int barMargin: 8
     readonly property int radius: 10
@@ -92,8 +119,24 @@ Singleton {
             try {
                 root.pal = JSON.parse(text());
             } catch (e) {
-                console.warn("capshell: capshell.json invalido:", e);
+                console.warn("capshell: invalid capshell.json:", e);
             }
         }
+    }
+
+    FileView {
+        id: colorsFile
+        path: Quickshell.env("CAPSHELL_COLORS") || (Config.configDir + "/colors.json")
+        watchChanges: true
+        atomicWrites: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.custom = JSON.parse(text());
+            } catch (e) {
+                root.custom = {};
+            }
+        }
+        onLoadFailed: root.custom = {}
     }
 }

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// Imagem recortada por uma mascara (avatar redondo).
+// Image clipped by a mask (round avatar).
 MultiEffect {
     maskEnabled: true
     maskThresholdMin: 0.5

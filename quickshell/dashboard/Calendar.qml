@@ -3,13 +3,13 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Calendario do mes com navegacao.
+// Month calendar with navigation.
 ColumnLayout {
     id: root
     property date today: new Date()
     property int month: today.getMonth()
     property int year: today.getFullYear()
-    readonly property int firstDow: Lang.code === "pt" ? 0 : 0   // domingo primeiro, como no mockup
+    readonly property int firstDow: Lang.code === "pt" ? 0 : 0   // Sunday first
     spacing: 6
 
     function cells() {

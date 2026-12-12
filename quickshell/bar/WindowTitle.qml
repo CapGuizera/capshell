@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Janela em foco: classe em negrito + titulo.
+// Focused window: class in bold + title.
 Pill {
     id: root
     padding: 10

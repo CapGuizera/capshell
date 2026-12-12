@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Botao dentro da pilula: icone e/ou texto, fundo no hover, estado "ativo".
+// Button inside a pill: icon and/or text, hover background, "active" state.
 Rectangle {
     id: root
     property string icon: ""

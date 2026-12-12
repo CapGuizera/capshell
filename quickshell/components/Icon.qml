@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 import "Icons.js" as Icons
 
-// Icone vetorial (Lucide / Simple Icons) pintado na cor pedida.
+// Vector icon (Lucide / Simple Icons) painted in the requested color.
 Item {
     id: root
     property string name: "circle"

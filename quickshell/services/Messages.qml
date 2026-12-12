@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Notificacoes recentes do Discord/Telegram (capturadas por scripts/notifwatch.py,
-// sem substituir o daemon de notificacoes) + estado dos apps.
+// Recent Discord/Telegram notifications (captured by scripts/notifwatch.py,
+// without replacing the notification daemon) + app state.
 Singleton {
     id: root
 
@@ -76,7 +76,7 @@ Singleton {
             Config.run(telegramCmd || Config.get("messengers.telegram"));
     }
 
-    // ---- captura das notificacoes
+    // ---- notification capture
     Process {
         id: watcher
         running: !Config.demo && Config.get("messengers.capture")
@@ -115,7 +115,7 @@ Singleton {
         }
     }
 
-    // ---- apps abertos/instalados
+    // ---- open/installed apps
     Process {
         id: check
         command: ["sh", "-c", "pgrep -u \"$USER\" -ix 'discord|vesktop|webcord|electron.*discord' >/dev/null && echo D; pgrep -u \"$USER\" -if 'telegram|ayugram' >/dev/null && echo T; for c in \"$1\" Telegram telegram-desktop ayugram-desktop; do command -v \"$c\" >/dev/null 2>&1 && { echo \"C $c\"; break; }; done", "sh", Config.get("messengers.telegram")]

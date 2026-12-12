@@ -11,7 +11,7 @@ ColumnLayout {
     Component.onCompleted: Media.visualizerUsers++
     Component.onDestruction: Media.visualizerUsers--
 
-    // nada tocando
+    // nothing playing
     ColumnLayout {
         visible: !Media.active
         Layout.fillWidth: true
@@ -76,7 +76,7 @@ ColumnLayout {
                 color: Theme.textDim
             }
 
-            // visualizador
+            // visualizer
             Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
@@ -104,7 +104,7 @@ ColumnLayout {
                 }
             }
 
-            // progresso
+            // progress
             Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
@@ -141,7 +141,7 @@ ColumnLayout {
                 }
             }
 
-            // controles
+            // controls
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
@@ -203,7 +203,7 @@ ColumnLayout {
         }
     }
 
-    // fontes de audio (outros players abertos)
+    // audio sources (other open players)
     Card {
         visible: Media.active && (Media.players.length > 1 || Config.demo)
         Layout.fillWidth: true

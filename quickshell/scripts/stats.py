@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""capshell - estatisticas do sistema.
+"""capshell - system statistics.
 
-Imprime uma linha JSON por intervalo. Le comandos pela entrada padrao:
-  "detail 1"  -> passa a ler GPU e a atualizar mais rapido (painel aberto)
-  "detail 0"  -> volta ao modo economico (so o que a barra mostra)
+Prints one JSON line per interval. Reads commands on stdin:
+  "detail 1"  -> also read the GPU and update faster (dashboard open)
+  "detail 0"  -> back to the cheap mode (only what the bar shows)
 
-A GPU so e consultada no modo detalhado: em notebook com placa hibrida,
-perguntar a temperatura a cada 2 s acorda a dGPU e gasta bateria.
+The GPU is only queried in detail mode: on laptops with hybrid graphics, asking
+for its temperature every 2 s wakes up the dGPU and drains the battery.
 """
 import ctypes
 import glob
@@ -67,7 +67,7 @@ def cpu_temp():
     return round(int(v) / 1000) if v.isdigit() else None
 
 
-# ---------------------------------------------------------------- memoria
+# ---------------------------------------------------------------- memory
 def memory():
     info = {}
     for line in read("/proc/meminfo").splitlines():
@@ -78,7 +78,7 @@ def memory():
     return total - avail, total
 
 
-# ---------------------------------------------------------------- rede
+# ---------------------------------------------------------------- network
 _last_net = None
 
 
@@ -168,7 +168,7 @@ def gpu():
     return {}
 
 
-# ---------------------------------------------------------------- laco
+# ---------------------------------------------------------------- main loop
 _disk = (0, 0, 0.0)
 
 
@@ -217,7 +217,7 @@ def main():
             if not r:
                 break
             line = sys.stdin.readline()
-            if not line:  # quickshell fechou a entrada: continua sem comandos
+            if not line:  # quickshell closed stdin: keep going without commands
                 time.sleep(max(0, end - time.monotonic()))
                 break
             if line.startswith("detail"):

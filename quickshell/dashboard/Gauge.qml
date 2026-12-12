@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.services
 import qs.components
 
-// Medidor em arco (270 graus) com valor no meio.
+// Arc gauge (270 degrees) with the value in the middle.
 Item {
     id: root
     property real value: 0          // 0..1

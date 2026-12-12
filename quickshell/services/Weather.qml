@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Clima (scripts/weather.py, Open-Meteo). Atualiza a cada 15 minutos.
+// Weather (scripts/weather.py, Open-Meteo). Refreshes every 15 minutes.
 Singleton {
     id: root
 
@@ -15,7 +15,7 @@ Singleton {
     readonly property var daily: w.daily ?? []
     readonly property string unit: "°"
 
-    // codigo WMO -> icone lucide
+    // WMO code -> lucide icon
     function icon(code, isDay) {
         const day = isDay === undefined || isDay === 1 || isDay === true;
         if (code === 0)
@@ -66,7 +66,7 @@ Singleton {
         }
     }
 
-    // mostra o ultimo clima salvo logo ao iniciar
+    // show the last saved weather right at startup
     FileView {
         path: Config.cacheDir + "/weather.json"
         onLoaded: {
@@ -85,7 +85,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
-    // config.json mudou (cidade/unidades): busca de novo
+    // config.json changed (city/units): fetch again
     Connections {
         target: Config
         function onUserChanged() {

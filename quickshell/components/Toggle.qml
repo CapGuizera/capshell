@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Interruptor liga/desliga.
+// On/off switch.
 Rectangle {
     id: root
     property bool checked: false

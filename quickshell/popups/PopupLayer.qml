@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.dashboard
 
-// Camada transparente abaixo da barra onde os popups aparecem. Clicar fora fecha.
+// Transparent layer below the bar where popups show up. Clicking outside closes them.
 PanelWindow {
     id: win
     required property var modelData
@@ -16,7 +16,7 @@ PanelWindow {
         right: true
         bottom: true
     }
-    // respeita a zona da barra: o painel comeca logo abaixo dela
+    // respects the bar's zone: panels start right below it
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
     color: "transparent"

@@ -3,11 +3,11 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Rede: lista de Wi-Fi (com senha inline) ou, sem placa Wi-Fi, a conexao cabeada.
+// Network: Wi-Fi list (with inline password) or, without Wi-Fi hardware, the wired connection.
 PopupCard {
     id: root
     implicitWidth: 300
-    property string asking: ""   // rede que esta pedindo senha
+    property string asking: ""   // network currently asking for a password
 
     PopupHeader {
         icon: Net.wifiHw ? "wifi" : "ethernet-port"
@@ -17,7 +17,7 @@ PopupCard {
         onToggled: Net.setWifi(!Net.wifiOn)
     }
 
-    // ---- conexao cabeada / atual
+    // ---- wired / current connection
     Card {
         visible: Net.primary.type === "ethernet" || !Net.wifiHw
         Layout.fillWidth: true
@@ -93,7 +93,7 @@ PopupCard {
         }
     }
 
-    // ---- redes Wi-Fi
+    // ---- networks Wi-Fi
     SectionLabel {
         visible: Net.wifiHw
         text: Lang.tr("Networks")

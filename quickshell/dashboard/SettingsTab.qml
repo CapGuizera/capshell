@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Ajustes rapidos + rede.
+// Quick settings + network.
 RowLayout {
     id: root
     spacing: 10
@@ -98,9 +98,25 @@ RowLayout {
                 }
             }
         }
+
+        Card {
+            Layout.fillWidth: true
+            implicitHeight: picker.implicitHeight + 24
+            ColorPicker {
+                id: picker
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 12
+                anchors.leftMargin: 14
+                columns: 13
+                swatch: 18
+                gap: 4
+            }
+        }
     }
 
-    // ---- rede
+    // ---- network
     Card {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -161,6 +177,18 @@ RowLayout {
                 }
             }
             Repeater {
+                model: !Net.wifiHw ? Net.openvpn : []
+                delegate: ListRow {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    icon: Net.connecting === modelData.config ? "loader-circle" : "globe-lock"
+                    text: modelData.name
+                    selected: modelData.active
+                    trailing: modelData.active ? (modelData.ip || Lang.tr("Connecting…")) : "OpenVPN"
+                    onClicked: modelData.active ? Net.ovpnDown() : Net.ovpnUp(modelData.config)
+                }
+            }
+            Repeater {
                 model: !Net.wifiHw ? Net.tunnels : []
                 delegate: ListRow {
                     required property var modelData
@@ -172,7 +200,7 @@ RowLayout {
                 }
             }
             Txt {
-                visible: !Net.wifiHw && Net.vpns.length === 0 && Net.tunnels.length === 0
+                visible: !Net.wifiHw && !Net.hasProfiles && Net.tunnels.length === 0
                 text: Lang.tr("No VPN profiles in NetworkManager")
                 color: Theme.textFaint
                 font.pixelSize: 11

@@ -8,13 +8,13 @@ import qs.services
 import qs.bar
 import qs.popups
 
-// capshell: barra + paineis para Hyprland/HyDE feitos em Quickshell.
+// capshell: bar + panels for Hyprland/HyDE, made with Quickshell.
 ShellRoot {
     id: root
 
     readonly property var screensUsed: Config.onlyScreen ? Quickshell.screens.filter(s => s.name === Config.onlyScreen) : Quickshell.screens
 
-    // so para screenshots (CAPSHELL_WALL=imagem): pinta um fundo no monitor de teste
+    // screenshots only (CAPSHELL_WALL=image): paints a background on the test output
     Variants {
         model: Quickshell.env("CAPSHELL_WALL") ? root.screensUsed : []
         PanelWindow {
@@ -52,7 +52,7 @@ ShellRoot {
         return root.screensUsed.find(s => s.name === name) ?? root.screensUsed[0];
     }
 
-    // Controle por linha de comando:
+    // Command line control:
     //   qs -c capshell ipc call capshell toggle network
     //   qs -c capshell ipc call capshell dashboard media
     IpcHandler {

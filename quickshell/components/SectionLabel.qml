@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Rotulo de secao: "NETWORKS", "DEVICES"...
+// Section label: "NETWORKS", "DEVICES"...
 Txt {
     mono: true
     font.pixelSize: 10

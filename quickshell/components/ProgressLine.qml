@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Barra de progresso fina (so exibicao).
+// Thin progress bar (display only).
 Rectangle {
     id: root
     property real value: 0

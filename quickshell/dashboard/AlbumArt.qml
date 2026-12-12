@@ -3,17 +3,24 @@ import QtQuick.Effects
 import qs.services
 import qs.components
 
-// Capa do album com cantos arredondados (ou um quadro tracejado quando nao ha capa).
+// Album art with rounded corners (or a placeholder when there is no cover).
 Item {
     id: root
     property real radius: 12
     property bool circle: false
     readonly property bool hasArt: img.status === Image.Ready
 
+    // first candidate that loads wins (HD YouTube thumbnail, then the player's own cover)
+    property int candidate: 0
+    readonly property var candidates: Media.artCandidates
+    onCandidatesChanged: candidate = 0
+
     Image {
         id: img
         anchors.fill: parent
-        source: Media.artUrl
+        source: root.candidates[root.candidate] ?? ""
+        onStatusChanged: if (status === Image.Error && root.candidate < root.candidates.length - 1)
+            root.candidate++
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         visible: false

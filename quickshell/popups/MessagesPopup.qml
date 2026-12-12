@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Mensagens recentes do Discord/Telegram (das notificacoes) + chamada de voz.
+// Recent Discord/Telegram messages (from notifications) + voice call.
 PopupCard {
     id: root
     implicitWidth: 320
@@ -43,7 +43,7 @@ PopupCard {
         }
     }
 
-    // chamada de voz em andamento (detectada pelos streams do Discord no PipeWire)
+    // voice call in progress (detected from Discord's PipeWire streams)
     Card {
         visible: root.isDiscord && Audio.inCall
         Layout.fillWidth: true

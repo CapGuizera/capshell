@@ -6,7 +6,7 @@ import Quickshell.Services.SystemTray
 import qs.services
 import qs.components
 
-// Bandeja do sistema (nm-applet, Discord, udiskie...) recolhida atras de uma setinha.
+// System tray (nm-applet, Discord, udiskie...) collapsed behind a chevron.
 Pill {
     id: root
     property var bar

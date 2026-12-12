@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Discord e Telegram: abre o popup de mensagens; bolinha = notificacao nova.
+// Discord and Telegram: opens the messages popup; dot = new notification.
 Pill {
     id: root
     property var bar

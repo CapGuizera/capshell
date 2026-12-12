@@ -29,7 +29,7 @@ Item {
         width: parent.width
         spacing: 10
 
-        // ---- agora
+        // ---- now
         Card {
             Layout.preferredWidth: 250
             Layout.fillHeight: true
@@ -103,7 +103,7 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            // ---- proximas horas
+            // ---- next hours
             Card {
                 Layout.fillWidth: true
                 implicitHeight: 92
@@ -147,7 +147,7 @@ Item {
                 }
             }
 
-            // ---- proximos dias
+            // ---- next days
             Card {
                 id: daysCard
                 Layout.fillWidth: true

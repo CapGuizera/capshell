@@ -2,113 +2,113 @@
 
 # capshell
 
-**Uma barra moderna para Hyprland + HyDE, feita em [Quickshell](https://quickshell.org).**
-Pílulas flutuantes, painel com abas, popups de rede, VPN, Bluetooth, som e Discord,
-tudo seguindo as cores do tema do HyDE.
+**A modern bar for Hyprland + HyDE, built with [Quickshell](https://quickshell.org).**
+Floating pills, a tabbed dashboard, popups for network, VPN, Bluetooth, sound and Discord,
+following HyDE's theme colors, or any color you pick.
 
 ![capshell](docs/screenshots/hero.webp)
 
-*A modern Quickshell bar for Hyprland + HyDE. It follows HyDE's theme colors (wallbash), keeps HyDE's
-power menu and theme shortcuts, and can be switched back to Waybar with one command. Docs below are in Portuguese.*
+[Português (Brasil)](README.pt-BR.md)
 
 </div>
 
 ---
 
-## Sumário
+## Contents
 
-- [O que vem nela](#o-que-vem-nela)
-- [Antes de começar (Arch + HyDE do zero)](#antes-de-começar-arch--hyde-do-zero)
-- [Instalação](#instalação)
-- [Como usar](#como-usar)
-- [Cores e temas](#cores-e-temas)
-- [Configuração](#configuração)
-- [Comandos](#comandos)
-- [Voltar para a Waybar / desinstalar](#voltar-para-a-waybar--desinstalar)
-- [Problemas comuns](#problemas-comuns)
-- [Como funciona por dentro](#como-funciona-por-dentro)
-- [Créditos e licença](#créditos-e-licença)
+- [Features](#features)
+- [Before you start (fresh Arch + HyDE)](#before-you-start-fresh-arch--hyde)
+- [Install](#install)
+- [Using it](#using-it)
+- [Colors](#colors)
+- [VPN (NetworkManager and OpenVPN files)](#vpn-networkmanager-and-openvpn-files)
+- [Configuration](#configuration)
+- [Commands](#commands)
+- [Going back to Waybar / uninstall](#going-back-to-waybar--uninstall)
+- [Troubleshooting](#troubleshooting)
+- [How it works](#how-it-works)
+- [Credits and license](#credits-and-license)
 
 ---
 
-## O que vem nela
+## Features
 
-![barra](docs/screenshots/bar.webp)
+![bar](docs/screenshots/bar.webp)
 
-Da esquerda para a direita:
+From left to right:
 
-| Pílula | O que mostra | Clique |
+| Pill | Shows | Click |
 |---|---|---|
-| Logo do Arch + workspaces | workspaces 1 a 5 sempre visíveis, mais as ocupadas | logo: menu do HyDE · botão direito: abrir apps · número: troca de workspace · rolar: próxima/anterior |
-| Janela em foco | app em negrito + título (`kitty ~/.config/hypr`) | |
-| Data e hora | dia, data e relógio | abre o painel na aba **Visão geral** |
-| Música | o que está tocando (YouTube Music no navegador, Spotify, mpv...) com linha de progresso | abre a aba **Mídia** · botão de pause · rolar: próxima/anterior |
-| `‹` | bandeja do sistema (nm-applet, Discord, udiskie...) recolhida | expande os ícones |
-| Discord / Telegram | bolinha quando chega mensagem nova | popup de mensagens · botão direito: abre o app |
-| Clima e CPU | temperatura lá fora e uso da CPU | abas **Clima** e **Desempenho** |
-| Rede, VPN, Bluetooth, som | estado de cada um | popup de cada um · som: rolar muda o volume, botão do meio muta |
-| Engrenagem e energia | | aba **Ajustes** · menu de desligar do HyDE (o mesmo de sempre) |
+| Arch logo + workspaces | workspaces 1 to 5 always visible, plus any other occupied one | logo: HyDE menu · right click: app launcher · number: go to workspace · scroll: next/previous |
+| Focused window | app in bold + title (`kitty ~/.config/hypr`) | |
+| Date and time | day, date and clock | dashboard, **Overview** tab |
+| Music | what is playing (YouTube Music in the browser, Spotify, mpv...) with a progress line | **Media** tab · pause button · scroll: next/previous track |
+| `‹` | system tray (nm-applet, Discord, udiskie...), collapsed | expands the icons |
+| Discord / Telegram | a dot when a new message arrives | messages popup · right click: open the app |
+| Weather and CPU | outside temperature and CPU usage | **Weather** and **Performance** tabs |
+| Network, VPN, Bluetooth, sound | state of each | one popup each · sound: scroll changes volume, middle click mutes |
+| Gear, menu, power | | **Settings** tab · HyDE menu · HyDE's power menu (unchanged) |
 
-### Painel (5 abas)
+### Dashboard (5 tabs)
 
-| Visão geral | Mídia |
+| Overview | Media |
 |---|---|
 | ![](docs/screenshots/dash-overview.webp) | ![](docs/screenshots/dash-media.webp) |
-| **Desempenho** | **Clima** |
+| **Performance** | **Weather** |
 | ![](docs/screenshots/dash-performance.webp) | ![](docs/screenshots/dash-weather.webp) |
-| **Ajustes** | |
+| **Settings** | |
 | ![](docs/screenshots/dash-settings.webp) | |
 
-- **Visão geral:** clima, usuário e uptime, relógio grande, calendário, CPU/memória/disco e a música com a capa girando.
-- **Mídia:** capa do álbum, visualizador de áudio (cava), progresso, controles, volume do player e as outras fontes de áudio abertas.
-- **Desempenho:** temperatura da CPU e da GPU (NVIDIA ou AMD), memória, rede e disco.
-- **Clima:** agora, próximas horas e próximos 5 dias ([Open-Meteo](https://open-meteo.com), grátis e sem cadastro).
-- **Ajustes:** Wi-Fi, Bluetooth, Foco (não perturbe), Luz noturna, Modo avião e Cafeína (não deixa a tela apagar), mais volume, brilho e microfone.
+- **Overview:** weather, user and uptime, big clock, calendar, CPU/memory/disk and the current song with a spinning cover. Hover the avatar and click the pencil to pick your picture.
+- **Media:** album cover (sharp HD covers for YouTube / YouTube Music, even though the browser only hands out a 60 px thumbnail), audio visualizer (cava), progress, controls, player volume and the other open audio sources.
+- **Performance:** CPU and GPU temperature (NVIDIA or AMD), memory, network and disk.
+- **Weather:** now, the next hours and the next 5 days ([Open-Meteo](https://open-meteo.com): free, no account).
+- **Settings:** Wi-Fi, Bluetooth, Focus (do not disturb), Night light, Airplane mode and Caffeine (keeps the screen on), volume, brightness and microphone, and the bar colors.
 
 ### Popups
 
-| Rede | VPN | Bluetooth | Som |
+| Network | VPN | Bluetooth | Sound |
 |---|---|---|---|
 | ![](docs/screenshots/pop-network.webp) | ![](docs/screenshots/pop-vpn.webp) | ![](docs/screenshots/pop-bluetooth.webp) | ![](docs/screenshots/pop-sound.webp) |
 
-| Discord | Menu do HyDE |
+| Discord | HyDE menu |
 |---|---|
 | ![](docs/screenshots/pop-messages.webp) | ![](docs/screenshots/pop-hyde.webp) |
 
-- **Rede:** redes Wi-Fi com senha digitada ali mesmo; sem placa Wi-Fi, mostra o cabo (IP, velocidade, tráfego).
-- **VPN:** perfis do NetworkManager (WireGuard, OpenVPN...) para ligar e desligar. Túneis de fora do NetworkManager (OpenVPN de lab, ZeroTier, Tailscale) aparecem como **só leitura**: a barra nunca derruba esses.
-- **Discord:** as últimas mensagens que chegaram como notificação e, se você estiver numa chamada de voz, botões de mudo e surdo. Esses botões valem só neste PC: o Discord não fica sabendo.
-- **Menu do HyDE:** as mesmas opções do menu da Waybar (animações, wallpaper, tema, fluxos, tela de bloqueio, hyprsunset, shaders, atalhos), com cara nova.
+- **Network:** Wi-Fi networks with the password typed right there; without Wi-Fi hardware it shows the cable (IP, speed, traffic).
+- **VPN:** NetworkManager profiles (WireGuard, OpenVPN...) and your own `.ovpn` files, one click to connect or disconnect. See [VPN](#vpn-networkmanager-and-openvpn-files).
+- **Discord:** the latest messages that arrived as notifications and, during a voice call, mute and deafen buttons. Those buttons only act on this PC: Discord does not know about them.
+- **HyDE menu:** the same options as the Waybar menu (animations, wallpaper, theme, wallbash mode, workflows, lockscreen, hyprsunset, shaders, keybinds), plus the bar colors. It opens from the `≡` button and from the Arch logo.
 
 ---
 
-## Antes de começar (Arch + HyDE do zero)
+## Before you start (fresh Arch + HyDE)
 
-Se você **já usa o HyDE**, pule para a [Instalação](#instalação).
+If you **already use HyDE**, skip to [Install](#install).
 
-Se acabou de instalar o Arch:
+If you just installed Arch:
 
-1. **Instale o Arch** com o `archinstall` (perfil *minimal* serve). Escolha **NetworkManager** como rede e crie um usuário com **sudo**.
-2. **Entre com seu usuário** (não como root) e instale o git:
+1. **Install Arch** with `archinstall` (the *minimal* profile is fine). Pick **NetworkManager** for networking and create a user with **sudo**.
+2. **Log in as your user** (not root) and install git:
    ```bash
    sudo pacman -S --needed git base-devel
    ```
-3. **Instale o HyDE** (ele já traz o Hyprland, a Waybar, os temas e tudo mais):
+3. **Install HyDE** (it brings Hyprland, Waybar, themes and the rest):
    ```bash
    git clone --depth 1 https://github.com/HyDE-Project/HyDE ~/HyDE
    cd ~/HyDE/Scripts
    ./install.sh
    ```
-   Siga as perguntas e reinicie no final.
-4. Faça login. Você deve ver o Hyprland com a Waybar do HyDE em cima. Pronto para a capshell.
+   Answer the questions and reboot at the end.
+4. Log in. You should see Hyprland with HyDE's Waybar at the top. You are ready for capshell.
 
-> **Dica:** no HyDE o terminal abre com `SUPER + T` e `SUPER + /` mostra todos os atalhos.
+> **Tip:** in HyDE the terminal opens with `SUPER + T` and `SUPER + /` lists every shortcut.
 
 ---
 
-## Instalação
+## Install
 
-Abra um terminal e rode:
+Open a terminal and run:
 
 ```bash
 git clone https://github.com/CapGuizera/capshell ~/capshell
@@ -116,51 +116,52 @@ cd ~/capshell
 ./install.sh
 ```
 
-O instalador:
+The installer:
 
-1. instala o que faltar com o `pacman`, pedindo sua senha só nessa hora: `quickshell`, `python`, `networkmanager`, `cava`, as fontes `inter-font` e `ttf-jetbrains-mono`, `qt6-svg` e `qt6-5compat`;
-2. copia a barra para `~/.config/quickshell/capshell/` e o comando `capshell` para `~/.local/bin/`;
-3. cria `~/.config/capshell/config.json` com as opções padrão;
-4. coloca o template de cores `capshell.dcol` no wallbash do HyDE, para a barra seguir o tema;
-5. acrescenta **uma linha** no fim do `~/.config/hypr/hyprland.lua` (antes faz um backup `.bak-capshell-*`):
+1. installs what is missing with `pacman`, asking for your password only then: `quickshell`, `python`, `networkmanager`, `cava`, the `inter-font` and `ttf-jetbrains-mono` fonts, `qt6-svg` and `qt6-5compat`;
+2. copies the bar to `~/.config/quickshell/capshell/` and the `capshell` command to `~/.local/bin/`;
+3. creates `~/.config/capshell/config.json` with the default options;
+4. puts the `capshell.dcol` color template in HyDE's wallbash folder, so the bar follows the theme;
+5. adds **one line** at the end of `~/.config/hypr/hyprland.lua`, after backing it up to `.bak-capshell-*`:
    ```lua
    pcall(require, "capshell")
    ```
-6. pergunta se já pode trocar a Waybar pela capshell.
+6. asks whether to switch from Waybar to capshell right away.
 
-Respondeu "sim"? A barra nova já aparece. Se não, rode `capshell use-capshell` quando quiser, ou faça logout e login.
+Answered "yes"? The new bar is already there. Otherwise run `capshell use-capshell` whenever you want, or log out and back in.
 
-Opcionais, para Bluetooth e para as telas de ajuste dos botões de rodapé:
+Optional, for Bluetooth, the settings apps behind right clicks and the avatar picker:
 
 ```bash
-sudo pacman -S bluez bluez-utils blueman pavucontrol
+sudo pacman -S bluez bluez-utils blueman pavucontrol zenity imagemagick
 sudo systemctl enable --now bluetooth
 ```
 
-> Nada do HyDE é apagado. A Waybar continua instalada e volta com `capshell use-waybar`.
+> Nothing from HyDE is deleted. Waybar stays installed and comes back with `capshell use-waybar`.
 
 ---
 
-## Como usar
+## Using it
 
-- **Clique esquerdo** abre o popup ou a aba correspondente; clicar de novo, clicar fora ou apertar `Esc` fecha.
-- **Botão direito** faz o atalho mais útil: no logo abre o lançador de apps, no Discord abre o Discord, na rede/Bluetooth/som abre a tela de configuração completa, na CPU abre o monitor do sistema, no botão de desligar abre o outro estilo do menu do HyDE.
-- **Rolar o mouse:** nas workspaces troca de workspace, no som muda o volume, na música pula de faixa.
-- **Música:** qualquer player que fale MPRIS aparece: YouTube Music ou YouTube no Firefox/Chrome, Spotify, mpv, VLC... Com vários abertos, escolha qual controlar em **Mídia > Fontes**.
-- **Discord/Telegram:** a barra guarda as últimas mensagens que chegaram como notificação. Se as notificações do Discord estiverem desligadas, a lista fica vazia.
+- **Left click** opens the matching popup or tab; clicking again, clicking outside or pressing `Esc` closes it.
+- **Right click** is the handy shortcut: the logo opens the app launcher, Discord opens Discord, network/Bluetooth/sound open their full settings app, CPU opens the system monitor, power opens HyDE's other power menu style.
+- **Scroll:** on the workspaces it switches workspace, on sound it changes the volume, on music it skips tracks.
+- **Music:** any MPRIS player shows up: YouTube Music or YouTube in Firefox/Chrome, Spotify, mpv, VLC... With several open, choose which one to control in **Media > Sources**.
+- **Discord/Telegram:** the bar keeps the latest messages that arrived as notifications. If Discord notifications are off, the list stays empty.
+- **Avatar:** hover it in **Overview** and click the pencil. The picture is cropped to a square and saved as `~/.config/capshell/avatar.png` (your `~/.face` and login screen are left alone).
 
 ---
 
-## Cores e temas
+## Colors
 
-A barra usa as cores do **wallbash** do HyDE. Os atalhos de sempre continuam valendo e a barra muda junto, sem reiniciar:
+Out of the box the bar uses HyDE's **wallbash** colors, so the usual shortcuts keep working and the bar changes with them, without restarting:
 
-| Atalho | O que faz |
+| Shortcut | Does |
 |---|---|
-| `SUPER + SHIFT + T` | escolher tema |
-| `SUPER + SHIFT + W` | escolher wallpaper |
-| `SUPER + ALT + →` / `←` | próximo / anterior wallpaper |
-| `SUPER + SHIFT + R` | modo do wallbash (cores do wallpaper, do tema, claro/escuro) |
+| `SUPER + SHIFT + T` | pick a theme |
+| `SUPER + SHIFT + W` | pick a wallpaper |
+| `SUPER + ALT + →` / `←` | next / previous wallpaper |
+| `SUPER + SHIFT + R` | wallbash mode (colors from the wallpaper or the theme, light/dark) |
 
 | Agency | Catppuccin Macchiato |
 |---|---|
@@ -168,34 +169,75 @@ A barra usa as cores do **wallbash** do HyDE. Os atalhos de sempre continuam val
 | **Obsidian Purple** | **DEVGRU** |
 | ![](docs/screenshots/theme-Obsidian-Purple.webp) | ![](docs/screenshots/theme-DEVGRU.webp) |
 
-Os atalhos de **layout da Waybar** (`SUPER + ALT + ↑/↓`) não fazem nada enquanto a capshell estiver ligada, porque a Waybar está desligada.
+**Picking colors yourself:** open **HyDE menu > Bar colors** (or the **Settings** tab):
+
+- **Accent:** the first swatch follows the wallpaper; the others are fixed colors; or type any hex (`ff79c6`) and press **Apply**.
+- **Background:** *Wallpaper* (from wallbash), *Tinted* (dark, tinted with your accent) or *Black*.
+
+| Pink accent, tinted background | Green accent, black background |
+|---|---|
+| ![](docs/screenshots/custom-pink.webp) | ![](docs/screenshots/custom-green.webp) |
+
+The choice is saved in `~/.config/capshell/colors.json`. Pick the wallpaper swatch and the *Wallpaper* background to follow the theme again.
+
+HyDE's **Waybar layout** shortcuts (`SUPER + ALT + ↑/↓`) do nothing while capshell is on, because Waybar is off.
 
 ---
 
-## Configuração
+## VPN (NetworkManager and OpenVPN files)
 
-Tudo é opcional. Edite com `capshell config` (ou abra `~/.config/capshell/config.json`). Ao salvar, a barra relê sozinha.
+The VPN popup lists:
+
+1. **NetworkManager profiles** (WireGuard, OpenVPN...): one click connects or disconnects, no password needed.
+2. **OpenVPN files** (`.ovpn`), for example Hack The Box / TryHackMe lab packs. They are read from:
+   - a list file, one `name|/path/file.ovpn` per line, `~/.capvpn_list` by default (the same format used by the CapVPN script), and/or
+   - `"vpn": { "openvpn": [...] }` in `config.json`.
+
+   Clicking a profile asks for your password in the system dialog (polkit), stops the other OpenVPN profile if one is running and starts the new one in the background. The popup shows *Connecting…* until the tunnel gets its IP, then the IP and a timer. The log goes to `$XDG_RUNTIME_DIR/capshell-openvpn.log`. Only OpenVPN processes of your listed profiles are ever stopped, never NetworkManager's.
+3. **Other tunnels** (ZeroTier, Tailscale, a WireGuard you started by hand) are shown **read-only**: the bar never touches them.
+
+Example `~/.capvpn_list`:
+
+```
+HTB Academy|/home/you/vpn/academy.ovpn
+HTB Labs|/home/you/vpn/lab_you.ovpn
+```
+
+Needs `openvpn` (`sudo pacman -S openvpn`) and a polkit agent (HyDE ships `hyprpolkitagent`).
+
+---
+
+## Configuration
+
+Everything is optional. Edit with `capshell config` (or open `~/.config/capshell/config.json`). The bar reloads it on save.
 
 ```jsonc
 {
-    "language": "auto",          // "auto" (segue o $LANG), "pt" ou "en"
-    "workspaces": 5,             // quantas workspaces ficam sempre visíveis
+    "language": "auto",          // "auto" (follows $LANG), "en" or "pt"
+    "workspaces": 5,             // how many workspaces are always visible
     "clock24h": true,
     "showSeconds": false,
-    "avatar": "",                // foto do usuário; vazio = ~/.face
-    "tray": true,                // bandeja do sistema atrás da setinha
+    "avatar": "",                // picture path; empty = ~/.config/capshell/avatar.png, then ~/.face
+    "tray": true,                // system tray behind the chevron
     "weather": {
-        "city": "",              // ex.: "Curitiba". Vazio = cidade aproximada pelo IP
-        "latitude": null,        // ou coordenadas exatas
+        "city": "",              // e.g. "Lisbon". Empty = approximate city from your IP
+        "latitude": null,        // or exact coordinates
         "longitude": null,
-        "units": "metric"        // "metric" (°C, km/h) ou "imperial" (°F, mph)
+        "units": "metric"        // "metric" (°C, km/h) or "imperial" (°F, mph)
     },
     "messengers": {
-        "capture": true,         // false = não guarda as mensagens do Discord/Telegram
-        "discord": "discord",    // comando para abrir o Discord (ex.: "vesktop")
+        "capture": true,         // false = do not keep Discord/Telegram messages
+        "discord": "discord",    // command that opens Discord (e.g. "vesktop")
         "telegram": "Telegram"
     },
-    "commands": {                // o que cada botão roda
+    "vpn": {
+        "openvpnList": "~/.capvpn_list",
+        "openvpn": []            // e.g. [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+    },
+    "media": {
+        "hdCovers": true         // HD covers for YouTube / YouTube Music (from i.ytimg.com)
+    },
+    "commands": {                // what each button runs
         "launcher": "hyde-shell rofilaunch",
         "power": "hyde-shell logoutlaunch 2",
         "powerAlt": "hyde-shell logoutlaunch 1",
@@ -207,102 +249,105 @@ Tudo é opcional. Edite com `capshell config` (ou abra `~/.config/capshell/confi
 }
 ```
 
-O arquivo de verdade é JSON puro: os comentários acima são só explicação, não os copie.
+The real file is plain JSON: the comments above are just explanations, do not copy them.
 
 ---
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | Does |
 |---|---|
-| `capshell use-capshell` | liga a capshell (e ela fica nos próximos logins) |
-| `capshell use-waybar` | volta para a Waybar do HyDE (e ela fica nos próximos logins) |
-| `capshell restart` | reinicia a barra |
-| `capshell status` | mostra o que está rodando |
-| `capshell config` | abre o arquivo de configuração |
-| `capshell logs` | mostra o log, para quando algo der errado |
-| `capshell ipc dashboard media` | abre uma aba do painel (`overview`, `media`, `performance`, `weather`, `settings`) |
-| `capshell ipc toggle network` | abre/fecha um popup (`network`, `vpn`, `bluetooth`, `sound`, `messages`, `hyde`) |
+| `capshell use-capshell` | turn capshell on (and keep it on next logins) |
+| `capshell use-waybar` | go back to HyDE's Waybar (and keep it on next logins) |
+| `capshell restart` | restart the bar |
+| `capshell status` | show what is running |
+| `capshell config` | open the config file |
+| `capshell logs` | show the log, for when something goes wrong |
+| `capshell ipc dashboard media` | open a dashboard tab (`overview`, `media`, `performance`, `weather`, `settings`) |
+| `capshell ipc toggle network` | open/close a popup (`network`, `vpn`, `bluetooth`, `sound`, `messages`, `hyde`) |
 
-Quer um atalho de teclado para o painel? Acrescente no `~/.config/hypr/hyprland.lua`:
+Want a keyboard shortcut for the dashboard? Add to `~/.config/hypr/hyprland.lua`:
 
 ```lua
 hl.bind("SUPER + D", hl.dsp.exec_cmd("capshell ipc dashboard overview"), {
-    description = "[capshell] painel",
+    description = "[capshell] dashboard",
 })
 ```
 
-Confira antes em `SUPER + /` se a combinação já não está em uso.
+Check with `SUPER + /` first that the combination is not taken.
 
 ---
 
-## Voltar para a Waybar / desinstalar
+## Going back to Waybar / uninstall
 
-- **Só trocar de volta:** `capshell use-waybar`. Para voltar à capshell: `capshell use-capshell`.
-- **Remover tudo:**
+- **Just switch back:** `capshell use-waybar`. To return to capshell: `capshell use-capshell`.
+- **Remove everything:**
   ```bash
   cd ~/capshell
-  ./uninstall.sh            # mantém seu config.json
-  ./uninstall.sh --purge    # apaga também config e cache
+  ./uninstall.sh            # keeps ~/.config/capshell (config, colors, avatar)
+  ./uninstall.sh --purge    # also deletes config and cache
   ```
-  O desinstalador volta a Waybar, tira a linha do `hyprland.lua` e apaga os arquivos que o instalador criou.
+  The uninstaller brings Waybar back, removes the line from `hyprland.lua` and deletes the files the installer created.
 
 ---
 
-## Problemas comuns
+## Troubleshooting
 
-**Fiz login e não apareceu barra nenhuma.**
-Rode `capshell logs`. Se aparecer `qs: command not found`, instale o Quickshell: `sudo pacman -S quickshell`. Para ter alguma barra enquanto isso: `capshell use-waybar`.
+**I logged in and there is no bar at all.**
+Run `capshell logs`. If it says `qs: command not found`, install Quickshell: `sudo pacman -S quickshell`. To get a bar meanwhile: `capshell use-waybar`.
 
-**Apareceram duas barras.**
-Rode `capshell restart`. A capshell desliga a Waybar e trava o serviço dela até o próximo boot, porque o HyDE tenta religá-la a cada troca de tema.
+**Two bars showed up.**
+Run `capshell restart`. capshell stops Waybar and blocks its service until the next boot, because HyDE tries to restart it on every theme change.
 
-**A música do YouTube Music aparece, mas sem tempo nem barra de progresso.**
-O Firefox não informa a duração das músicas para o sistema. A barra mostra `--:--` e uma linha animada no lugar. No Chrome/Chromium, no Spotify e no mpv o progresso aparece normalmente.
+**YouTube Music shows up, but without time or a progress bar.**
+Firefox does not report track length to the system. The bar shows `--:--` and an animated line instead. In Chrome/Chromium, Spotify and mpv the progress works normally.
 
-**Os ícones da bandeja (Discord, nm-applet) sumiram ao trocar de barra.**
-Alguns apps só registram o ícone quando abrem. Feche e abra o app de novo.
+**Tray icons (Discord, nm-applet) disappeared after switching bars.**
+Some apps only register their icon when they start. Close and reopen the app.
 
-**O clima mostra a cidade errada.**
-Por padrão a cidade vem do seu IP. Defina `"city"` (ou latitude/longitude) no `config.json`.
+**The weather shows the wrong city.**
+By default the city comes from your IP. Set `"city"` (or latitude/longitude) in `config.json`.
 
-**Minha config do Hyprland ainda é a antiga (`hyprland.conf`, sem `hyprland.lua`).**
-O instalador percebe isso e acrescenta um bloco no `~/.config/hypr/userprefs.conf` no lugar da linha Lua.
+**Clicking an OpenVPN profile does nothing.**
+A polkit agent must be running to show the password dialog (HyDE starts `hyprpolkitagent`). Check that `openvpn` is installed and look at `$XDG_RUNTIME_DIR/capshell-openvpn.log`.
 
-**O que a barra guarda sobre minhas mensagens?**
-Só o que já chegou como notificação na sua tela (remetente, trecho e hora), em `~/.cache/capshell/messages.json`, no seu PC: as 40 mais recentes. Nada é enviado para lugar nenhum. Para não guardar, use `"capture": false`.
+**My Hyprland config is the old one (`hyprland.conf`, no `hyprland.lua`).**
+The installer notices and adds a block to `~/.config/hypr/userprefs.conf` instead of the Lua line.
 
-**Que dados saem do PC?**
-Só a consulta do clima: suas coordenadas vão para o Open-Meteo e, se você não definiu cidade, o IP vai para o ipinfo.io uma vez por dia para achar a cidade.
+**What does the bar keep about my messages?**
+Only what already showed up as a notification on your screen (sender, snippet and time), in `~/.cache/capshell/messages.json`, on your PC: the latest 40. Nothing is sent anywhere. To keep nothing, set `"capture": false`.
+
+**What data leaves my PC?**
+The weather lookup (your coordinates go to Open-Meteo and, if you did not set a city, your IP goes to ipinfo.io once a day to find it) and, while YouTube plays, the HD cover from `i.ytimg.com` (turn off with `"hdCovers": false`).
 
 ---
 
-## Como funciona por dentro
+## How it works
 
 ```
 ~/.config/quickshell/capshell/
-├── shell.qml              barra + camada dos popups em cada monitor, comandos IPC
-├── bar/                   pílulas da barra
-├── dashboard/             painel e suas 5 abas
-├── popups/                rede, VPN, Bluetooth, som, Discord e menu do HyDE
-├── components/            peças visuais (ícones, sliders, cards...)
-├── services/              dados: tema, mídia (MPRIS), áudio (PipeWire), Bluetooth (BlueZ),
-│                          rede (NetworkManager), clima, estatísticas, mensagens
-└── scripts/               stats.py, net.py, weather.py, notifwatch.py
+├── shell.qml              bar + popup layer on each monitor, IPC commands
+├── bar/                   the bar's pills
+├── dashboard/             the dashboard and its 5 tabs
+├── popups/                network, VPN, Bluetooth, sound, Discord and HyDE menu
+├── components/            visual pieces (icons, sliders, cards, color picker...)
+├── services/              data: theme, media (MPRIS), audio (PipeWire), Bluetooth (BlueZ),
+│                          network (NetworkManager + OpenVPN), weather, stats, messages
+└── scripts/               stats.py, net.py, weather.py, notifwatch.py, pick-avatar.sh
 ```
 
-- **Cores:** `~/.config/hyde/wallbash/always/capshell.dcol` é um template do wallbash. A cada troca de tema ou wallpaper o HyDE gera `~/.cache/hyde/wallbash/capshell.json`, e a barra observa esse arquivo.
-- **Login:** `~/.config/hypr/capshell.lua` troca o comando que o HyDE usa para abrir a barra (`hyde.config.start.bar`) por `capshell autostart`, e cria as regras de desfoque para as camadas `capshell-bar` e `capshell-popup`.
-- **Workspaces:** os comandos usam a sintaxe Lua do Hyprland novo (`hl.dsp.focus`) e caem para a sintaxe antiga se precisar.
-- **Mensagens:** `notifwatch.py` só **observa** as notificações com o `dbus-monitor`. Seu daemon de notificações (swaync ou dunst) continua funcionando igual.
-- **Desempenho:** a GPU só é consultada com o painel aberto, para não acordar a placa dedicada em notebooks, e o visualizador de áudio só roda na aba Mídia.
+- **Colors:** `~/.config/hyde/wallbash/always/capshell.dcol` is a wallbash template. On every theme or wallpaper change HyDE renders `~/.cache/hyde/wallbash/capshell.json`, and the bar watches that file. Your own picks live in `~/.config/capshell/colors.json`.
+- **Login:** `~/.config/hypr/capshell.lua` replaces the command HyDE uses to start the bar (`hyde.config.start.bar`) with `capshell autostart`, and adds blur rules for the `capshell-bar` and `capshell-popup` layers.
+- **Workspaces:** commands use the new Hyprland Lua syntax (`hl.dsp.focus`) and fall back to the old syntax when needed.
+- **Messages:** `notifwatch.py` only **watches** notifications with `dbus-monitor`. Your notification daemon (swaync or dunst) keeps working as before.
+- **Performance:** the GPU is only queried while the dashboard is open, so it does not wake up the dedicated GPU on laptops, and the audio visualizer only runs on the Media tab.
 
-Para gerar os screenshots, rode a barra com dados de exemplo: `CAPSHELL_DEMO=1 qs -p ~/capshell/quickshell`.
+To make screenshots, run the bar with sample data: `CAPSHELL_DEMO=1 qs -p ~/capshell/quickshell`.
 
 ---
 
-## Créditos e licença
+## Credits and license
 
-- Código sob licença [MIT](LICENSE).
-- Ícones de interface: [Lucide](https://lucide.dev) (ISC). Logos (Arch, Discord, Telegram, YouTube Music, Spotify): [Simple Icons](https://simpleicons.org) (CC0). As marcas pertencem aos donos.
-- Feito sobre o [Quickshell](https://quickshell.org) e o [HyDE](https://github.com/HyDE-Project/HyDE).
+- Code under the [MIT](LICENSE) license.
+- Interface icons: [Lucide](https://lucide.dev) (ISC). Logos (Arch, Discord, Telegram, YouTube Music, Spotify): [Simple Icons](https://simpleicons.org) (CC0). Trademarks belong to their owners.
+- Built on [Quickshell](https://quickshell.org) and [HyDE](https://github.com/HyDE-Project/HyDE).

@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Rede e VPN via NetworkManager (scripts/net.py + nmcli monitor).
+// Network and VPN: NetworkManager (scripts/net.py + nmcli monitor) and OpenVPN profiles.
 Singleton {
     id: root
 
@@ -14,12 +14,24 @@ Singleton {
     readonly property var networks: n.networks ?? []
     readonly property var vpns: n.vpns ?? []
     readonly property var tunnels: n.tunnels ?? []
-    readonly property bool vpnActive: vpns.some(v => v.active) || tunnels.length > 0
-    readonly property var activeVpn: vpns.find(v => v.active) ?? null
+    // OpenVPN outside NetworkManager: CapVPN list (~/.capvpn_list) + "vpn.openvpn" in config.json
+    readonly property var openvpn: n.openvpn ?? []
+    readonly property bool openvpnConnecting: n.openvpn_connecting ?? false
+    readonly property var activeOvpn: openvpn.find(p => p.active) ?? null
+    readonly property bool vpnActive: vpns.some(v => v.active) || tunnels.length > 0 || activeOvpn !== null
+    // what the "Connected" card shows: a NetworkManager VPN or an OpenVPN profile
+    readonly property var activeVpn: {
+        const v = vpns.find(x => x.active);
+        if (v)
+            return v;
+        const o = activeOvpn;
+        return o ? { name: o.name, ip: o.ip, uuid: o.config, kind: "OpenVPN", openvpn: true } : null;
+    }
+    readonly property bool hasProfiles: vpns.length + openvpn.length > 0
 
     property string connecting: ""
     property string error: ""
-    // quando cada VPN/tunel foi visto ativo pela primeira vez (para o cronometro)
+    // when each VPN/tunnel was first seen active (for the timer)
     property var since: ({})
 
     readonly property string icon: {
@@ -100,10 +112,81 @@ Singleton {
         if (on) {
             if (vpns.length)
                 vpnUp(vpns[0].uuid);
+            else if (openvpn.length)
+                ovpnUp(openvpn[0].config);
         } else {
             for (const v of vpns)
                 if (v.active)
                     vpnDown(v.uuid);
+            if (activeOvpn)
+                ovpnDown();
+        }
+    }
+
+    // ---- OpenVPN (CapVPN profiles). Needs root: pkexec shows the polkit password dialog.
+    // Only the openvpn processes of known profiles are stopped, never NetworkManager's.
+    readonly property string ovpnLog: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/capshell-openvpn.log"
+    readonly property string ovpnScript: 'for p in $3; do kill "$p" 2>/dev/null; done; '
+        + 'for i in 1 2 3 4 5 6 7 8 9 10; do alive=; for p in $3; do kill -0 "$p" 2>/dev/null && alive=1; done; [ -z "$alive" ] && break; sleep 0.5; done; '
+        + '[ -z "$1" ] && exit 0; '
+        + 'openvpn --cd "$(dirname "$1")" --config "$1" --daemon --log "$2" --verb 3 || exit 3; '
+        + 'chown "$4" "$2" 2>/dev/null; exit 0'
+    property real ovpnStarted: 0
+
+    function ovpnPids() {
+        let out = [];
+        for (const p of openvpn)
+            out = out.concat(p.pids ?? []);
+        return out.filter(x => /^[0-9]+$/.test(String(x))).join(" ");
+    }
+    function ovpnRun(config) {
+        if (Config.demo)
+            return;
+        error = "";
+        connecting = config || "__down";
+        const p = runner.createObject(root, {
+            command: ["pkexec", "/bin/sh", "-c", ovpnScript, "capshell-openvpn", config, ovpnLog, ovpnPids(), Quickshell.env("USER") || ""]
+        });
+        p.done.connect(function (code, err) {
+            p.destroy();
+            if (code === 126 || code === 127) {
+                root.connecting = "";
+                root.error = Lang.tr("Authentication cancelled");
+            } else if (code !== 0) {
+                root.connecting = "";
+                root.error = Lang.tr("OpenVPN failed to start") + " · " + root.ovpnLog;
+            } else if (config) {
+                root.ovpnStarted = Date.now();
+                ovpnPoll.start();
+            } else {
+                root.connecting = "";
+            }
+            root.refresh();
+        });
+        p.running = true;
+    }
+    function ovpnUp(config) {
+        ovpnRun(config);
+    }
+    function ovpnDown() {
+        ovpnRun("");
+    }
+    // the tunnel takes a few seconds to get its IP: poll until then (25s max, like CapVPN)
+    Timer {
+        id: ovpnPoll
+        interval: 1500
+        repeat: true
+        onTriggered: {
+            const p = root.openvpn.find(x => x.config === root.connecting);
+            if (p && p.active && p.ip) {
+                root.connecting = "";
+                stop();
+            } else if (Date.now() - root.ovpnStarted > 25000) {
+                root.connecting = "";
+                root.error = (p && p.active ? Lang.tr("Tunnel did not come up") : Lang.tr("OpenVPN exited")) + " · " + root.ovpnLog;
+                stop();
+            }
+            root.refresh();
         }
     }
 
@@ -136,6 +219,9 @@ Singleton {
                 next[v.uuid] = since[v.uuid] ?? now;
         for (const t of tunnels)
             next[t.name] = since[t.name] ?? now;
+        for (const o of openvpn)
+            if (o.active && o.ip)
+                next[o.config] = since[o.config] ?? now;
         since = next;
         clock.now = now;
     }
@@ -165,7 +251,7 @@ Singleton {
         }
     }
 
-    // qualquer evento do NetworkManager -> relê (com atraso para juntar rajadas)
+    // any NetworkManager event -> reload (debounced to merge bursts)
     Process {
         id: monitor
         running: !Config.demo
@@ -202,6 +288,7 @@ Singleton {
             wifi_on: true,
             networks: [{ ssid: "Home-5G", signal: 82, secure: true, active: true, saved: true }, { ssid: "Home-2.4G", signal: 70, secure: true, active: false, saved: true }, { ssid: "Studio", signal: 44, secure: true, active: false, saved: false }, { ssid: "Guest", signal: 18, secure: false, active: false, saved: false }],
             vpns: [{ name: "wg-home", uuid: "a", kind: "WireGuard", active: true, dev: "wg-home", ip: "10.8.0.2" }, { name: "Office", uuid: "b", kind: "OpenVPN", active: false, dev: "", ip: "" }, { name: "Frankfurt", uuid: "c", kind: "WireGuard", active: false, dev: "", ip: "" }],
-            tunnels: []
+            tunnels: [],
+            openvpn: [{ name: "Lab (EU)", config: "/demo/lab-eu.ovpn", active: false, ip: "", pids: [] }, { name: "Lab (US)", config: "/demo/lab-us.ovpn", active: false, ip: "", pids: [] }]
         })
 }

@@ -3,12 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// CPU, memoria, temperaturas, GPU, rede e disco (scripts/stats.py).
+// CPU, memory, temperatures, GPU, network and disk (scripts/stats.py).
 Singleton {
     id: root
 
     property var s: ({})
-    // paineis que precisam de dados detalhados (GPU) se registram aqui
+    // panels that need detailed data (GPU) register here
     property int detailUsers: 0
 
     readonly property real cpu: Config.demo ? 23 : (s.cpu ?? 0)

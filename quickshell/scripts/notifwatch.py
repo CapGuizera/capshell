@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""capshell - guarda as notificacoes de mensageiros (Discord, Telegram...).
+"""capshell - keeps messenger notifications (Discord, Telegram...).
 
-Escuta as chamadas org.freedesktop.Notifications.Notify no barramento da sessao
-com o dbus-monitor (so observa, nao substitui o swaync/dunst) e mantem as
-ultimas mensagens em ~/.cache/capshell/messages.json para o popup da barra.
+Listens to org.freedesktop.Notifications.Notify calls on the session bus with
+dbus-monitor (it only watches: swaync/dunst keep working) and keeps the latest
+messages in ~/.cache/capshell/messages.json for the bar's popup.
 
-Uso: notifwatch.py [regex de apps]   (padrao: discord|vesktop|webcord|telegram|ayugram)
+Usage: notifwatch.py [app regex]   (default: discord|vesktop|webcord|telegram|ayugram)
 """
 import json
 import os
@@ -41,11 +41,11 @@ def save(items):
 
 
 def parse_call(lines):
-    """Extrai app_name, summary e body dos argumentos de um Notify."""
+    """Extract app_name, summary and body from a Notify call's arguments."""
     args, cur = [], None
     for ln in lines:
         if cur is not None:
-            # string com quebra de linha: continua ate a linha que fecha com aspas
+            # multi-line string: keep reading until the line that closes the quote
             if ln.endswith('"') and not ln.endswith('\\"'):
                 cur.append(ln[:-1])
                 args.append("\n".join(cur))

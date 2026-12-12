@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Ajustes rapidos: luz noturna (hyprsunset do HyDE), nao perturbe (swaync ou
-// dunst), modo aviao (rfkill), cafeina e brilho (backlight ou gama do hyprsunset).
+// Quick settings: night light (HyDE's hyprsunset), do not disturb (swaync or
+// dunst), airplane mode (rfkill), caffeine and brightness (backlight or hyprsunset gamma).
 Singleton {
     id: root
 

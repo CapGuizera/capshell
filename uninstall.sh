@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Remove o capshell e volta para a waybar do HyDE.
-#   ./uninstall.sh          remove (mantem ~/.config/capshell/config.json)
-#   ./uninstall.sh --purge  remove tambem config e cache
+# Removes capshell and brings HyDE's Waybar back.
+#   ./uninstall.sh          remove (keeps ~/.config/capshell: config, colors, avatar)
+#   ./uninstall.sh --purge  also remove config and cache
 set -uo pipefail
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -18,14 +18,14 @@ rm -f "$HOME/.local/bin/capshell" "$CFG/hyde/wallbash/always/capshell.dcol" \
 
 HL="$CFG/hypr/hyprland.lua"
 if [ -f "$HL" ] && grep -q 'require, "capshell"' "$HL"; then
-    sed -i '/^-- capshell (barra Quickshell)/d; /^pcall(require, "capshell")$/d' "$HL"
+    sed -i '/^-- capshell (barra Quickshell)/d; /^-- capshell (Quickshell bar)/d; /^pcall(require, "capshell")$/d' "$HL"
 fi
 UP="$CFG/hypr/userprefs.conf"
 if [ -f "$UP" ] && grep -q capshell "$UP"; then
-    sed -i '/^# capshell (barra Quickshell)/d; /capshell/d' "$UP"
+    sed -i '/^# capshell (barra Quickshell)/d; /^# capshell (Quickshell bar)/d; /capshell/d' "$UP"
 fi
 
 if [ "${1:-}" = "--purge" ]; then
     rm -rf "$CFG/capshell" "$CACHE/capshell"
 fi
-echo " ok  capshell removido; a waybar do HyDE esta de volta."
+echo " ok  capshell removed; HyDE's Waybar is back."

@@ -1,18 +1,18 @@
--- capshell: troca a waybar do HyDE pela barra capshell (Quickshell).
--- Carregado pelo ~/.config/hypr/hyprland.lua com:  pcall(require, "capshell")
--- Para desligar: apague aquela linha (ou rode "capshell use-waybar").
+-- capshell: replaces HyDE's Waybar with the capshell bar (Quickshell).
+-- Loaded by ~/.config/hypr/hyprland.lua with:  pcall(require, "capshell")
+-- To turn it off: delete that line (or run "capshell use-waybar").
 
 local bin = os.getenv("HOME") .. "/.local/bin/capshell"
 
--- No login o HyDE roda hyde.config.start.bar; em vez da waybar, sobe a barra
--- escolhida (capshell por padrao, ou a waybar se voce rodou "capshell use-waybar").
+-- At login HyDE runs hyde.config.start.bar; instead of Waybar it starts the chosen
+-- bar (capshell by default, or Waybar if you ran "capshell use-waybar").
 if hyde and hyde.config and hyde.config.start then
 	hyde.config.start.bar = bin .. " autostart"
 end
 
 local ns = "^(capshell-bar|capshell-popup)$"
 
--- desfoque atras das pilulas e paineis (so onde ha pixel visivel)
+-- blur behind the pills and panels (only where there are visible pixels)
 hl.layer_rule({
 	name = "capshell_blur",
 	match = { namespace = ns },
@@ -23,9 +23,18 @@ hl.layer_rule({
 	match = { namespace = ns },
 	ignore_alpha = 0,
 })
--- os paineis ja animam sozinhos; sem isso o Hyprland animaria a camada inteira
+-- the panels animate themselves; without this Hyprland would animate the whole layer
 hl.layer_rule({
 	name = "capshell_popup_no_anim",
 	match = { namespace = "^(capshell-popup)$" },
 	no_anim = true,
+})
+
+-- the avatar file chooser opens floating and centered
+hl.window_rule({
+	name = "capshell_avatar_picker",
+	match = { title = "^(capshell: choose avatar)$" },
+	float = true,
+	center = true,
+	size = "960 640",
 })

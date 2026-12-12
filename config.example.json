@@ -16,6 +16,13 @@
         "discord": "discord",
         "telegram": "Telegram"
     },
+    "vpn": {
+        "openvpnList": "~/.capvpn_list",
+        "openvpn": []
+    },
+    "media": {
+        "hdCovers": true
+    },
     "commands": {
         "launcher": "hyde-shell rofilaunch",
         "power": "hyde-shell logoutlaunch 2",

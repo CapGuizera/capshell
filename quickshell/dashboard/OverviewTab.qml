@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.services
 import qs.components
 
-// Visao geral: clima, usuario, relogio, calendario, recursos e midia.
+// Overview: weather, user, clock, calendar, resources and media.
 Item {
     implicitHeight: 352
 
@@ -29,7 +29,7 @@ RowLayout {
             Layout.fillWidth: true
             spacing: 10
 
-            // ---- clima
+            // ---- weather
             Card {
                 Layout.fillWidth: true
                 implicitHeight: 92
@@ -68,7 +68,7 @@ RowLayout {
                 }
             }
 
-            // ---- usuario
+            // ---- user
             Card {
                 Layout.preferredWidth: 250
                 implicitHeight: 92
@@ -78,12 +78,20 @@ RowLayout {
                     anchors.rightMargin: 12
                     spacing: 14
                     Item {
+                        id: avBox
                         implicitWidth: 58
                         implicitHeight: 58
+                        // config "avatar" > ~/.config/capshell/avatar.png > ~/.face
+                        property int candidate: 0
+                        property int rev: 0
+                        readonly property var candidates: [Config.get("avatar"), Config.configDir + "/avatar.png", Config.home + "/.face"].filter(x => !!x)
                         Image {
                             id: avatar
                             anchors.fill: parent
-                            source: Config.demo ? "" : ("file://" + (Config.get("avatar") || Config.home + "/.face"))
+                            cache: false
+                            source: Config.demo ? "" : ("file://" + avBox.candidates[Math.min(avBox.candidate, avBox.candidates.length - 1)] + "?r=" + avBox.rev)
+                            onStatusChanged: if (status === Image.Error && avBox.candidate < avBox.candidates.length - 1)
+                                avBox.candidate++
                             sourceSize: Qt.size(116, 116)
                             fillMode: Image.PreserveAspectCrop
                             visible: false
@@ -114,6 +122,48 @@ RowLayout {
                                 font.pixelSize: 22
                                 font.weight: Font.Bold
                                 color: Theme.accent
+                            }
+                        }
+                        // hover: pencil to choose another picture
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: Theme.alpha(Qt.color("#000000"), 0.45)
+                            border.width: 1
+                            border.color: Theme.alpha(Theme.accent, 0.6)
+                            opacity: avMouse.containsMouse ? 1 : 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 140
+                                }
+                            }
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "pencil"
+                                size: 18
+                                color: "#ffffff"
+                            }
+                        }
+                        MouseArea {
+                            id: avMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (Config.demo || picker.running)
+                                    return;
+                                Popups.close();
+                                picker.running = true;
+                            }
+                        }
+                        Process {
+                            id: picker
+                            command: [Config.scripts + "/pick-avatar.sh"]
+                            onExited: code => {
+                                if (code === 0) {
+                                    avBox.candidate = 0;
+                                    avBox.rev++;
+                                }
                             }
                         }
                     }
@@ -168,7 +218,7 @@ RowLayout {
             Layout.fillHeight: true
             spacing: 10
 
-            // ---- relogio
+            // ---- clock
             Card {
                 Layout.preferredWidth: 124
                 Layout.fillHeight: true
@@ -212,7 +262,7 @@ RowLayout {
                 }
             }
 
-            // ---- calendario
+            // ---- calendar
             Card {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -223,7 +273,7 @@ RowLayout {
                 }
             }
 
-            // ---- barras de recursos
+            // ---- resource bars
             Card {
                 Layout.preferredWidth: 86
                 Layout.fillHeight: true
@@ -270,7 +320,7 @@ RowLayout {
         }
     }
 
-    // ---- midia
+    // ---- media
     Card {
         Layout.preferredWidth: 184
         Layout.fillHeight: true

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Painel central com abas.
+// Central dashboard with tabs.
 PopupCard {
     id: root
     implicitWidth: 780
@@ -18,11 +18,11 @@ PopupCard {
         { id: "settings", icon: "settings", label: "Settings" }
     ]
 
-    // a GPU so e lida enquanto o painel esta aberto
+    // the GPU is only read while the dashboard is open
     Component.onCompleted: Stats.detailUsers++
     Component.onDestruction: Stats.detailUsers--
 
-    // ---- abas
+    // ---- tabs
     Item {
         Layout.fillWidth: true
         implicitHeight: 48
@@ -86,7 +86,7 @@ PopupCard {
         }
     }
 
-    // ---- conteudo
+    // ---- content
     Item {
         Layout.fillWidth: true
         implicitHeight: page.item ? page.item.implicitHeight : 0

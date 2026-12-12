@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Volume, microfone e saidas de audio (PipeWire) + chamada de voz do Discord.
+// Volume, microphone and audio outputs (PipeWire) + Discord voice call.
 Singleton {
     id: root
 
@@ -13,7 +13,7 @@ Singleton {
 
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream && n.audio && (n.properties?.["media.class"] ?? "") === "Audio/Sink")
 
-    // streams do Discord numa chamada de voz
+    // Discord streams during a voice call
     function isDiscordVoice(n) {
         const p = n.properties ?? {};
         const bin = (p["application.process.binary"] ?? "").toLowerCase();

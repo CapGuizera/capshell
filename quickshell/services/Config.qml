@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Configuracao do usuario: ~/.config/capshell/config.json (opcional).
-// Qualquer chave ausente usa o padrao abaixo. O arquivo e relido ao salvar.
+// User configuration: ~/.config/capshell/config.json (optional).
+// Any missing key uses the default below. The file is reloaded when saved.
 Singleton {
     id: root
 
@@ -14,23 +14,30 @@ Singleton {
     readonly property string hydeCache: (Quickshell.env("XDG_CACHE_HOME") || home + "/.cache") + "/hyde"
     readonly property string scripts: Quickshell.shellDir + "/scripts"
     readonly property bool demo: Quickshell.env("CAPSHELL_DEMO") === "1"
-    // so para gerar screenshots: restringe a barra a um monitor
+    // screenshots only: restrict the bar to one output
     readonly property string onlyScreen: Quickshell.env("CAPSHELL_SCREEN") || ""
 
     property var user: ({})
 
     readonly property var defaults: ({
-            language: "auto",          // "auto", "en" ou "pt"
-            workspaces: 5,             // quantas workspaces sempre aparecem
+            language: "auto",          // "auto", "en" or "pt"
+            workspaces: 5,             // how many workspaces are always shown
             clock24h: true,
             showSeconds: false,
-            avatar: "",                // vazio = ~/.face se existir
-            tray: true,                // icones da bandeja (nm-applet, Discord...) atras da setinha
+            avatar: "",                // empty = ~/.config/capshell/avatar.png, then ~/.face
+            tray: true,                // tray icons (nm-applet, Discord...) behind the chevron
             weather: { city: "", latitude: null, longitude: null, units: "metric" },
             messengers: {
-                capture: true,         // guarda as notificacoes do Discord/Telegram para o popup
-                discord: "discord",    // comando para abrir o Discord
-                telegram: "Telegram"   // comando para abrir o Telegram (some se nao existir)
+                capture: true,         // keep Discord/Telegram notifications for the popup
+                discord: "discord",    // command that opens Discord
+                telegram: "Telegram"   // command that opens Telegram (hidden if not installed)
+            },
+            vpn: {
+                openvpnList: "~/.capvpn_list", // "name|/path/file.ovpn" per line (CapVPN format)
+                openvpn: []                    // or list them here: [{ "name": "Lab", "config": "~/vpn/lab.ovpn" }]
+            },
+            media: {
+                hdCovers: true         // YouTube / YouTube Music: use the HD thumbnail as cover
             },
             commands: {
                 launcher: "hyde-shell rofilaunch",
@@ -73,7 +80,7 @@ Singleton {
             try {
                 root.user = JSON.parse(text());
             } catch (e) {
-                console.warn("capshell: config.json invalido:", e);
+                console.warn("capshell: invalid config.json:", e);
             }
         }
         onLoadFailed: root.user = {}

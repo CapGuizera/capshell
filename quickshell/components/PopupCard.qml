@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Moldura dos popups: fundo translucido arredondado + animacao de abrir/fechar.
+// Popup frame: rounded translucent background + open/close animation.
 Rectangle {
     id: root
     property bool open: true
@@ -35,7 +35,7 @@ Rectangle {
     }
     Component.onCompleted: ready = true
 
-    // engole cliques para nao fechar ao clicar dentro
+    // swallow clicks so clicking inside does not close it
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons

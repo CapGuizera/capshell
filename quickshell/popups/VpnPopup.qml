@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// VPN: perfis do NetworkManager (liga/desliga) + tuneis de fora do NM (so leitura).
+// VPN: NetworkManager profiles and OpenVPN profiles (CapVPN list) can be switched;
+// other tunnels (ZeroTier, Tailscale...) are listed read-only.
 PopupCard {
     id: root
     implicitWidth: 300
@@ -14,6 +15,8 @@ PopupCard {
             return "house";
         if (/office|work|trabalho|corp|empresa/.test(n))
             return "briefcase";
+        if (/machine|server|vps|box/.test(n))
+            return "server";
         if (/htb|hack|lab|thm|ctf/.test(n))
             return "terminal";
         return "globe";
@@ -22,7 +25,7 @@ PopupCard {
     PopupHeader {
         icon: "globe-lock"
         title: Lang.tr("VPN")
-        showToggle: Net.vpns.length > 0
+        showToggle: Net.hasProfiles
         checked: Net.activeVpn !== null
         onToggled: Net.vpnToggleAll(Net.activeVpn === null)
     }
@@ -53,7 +56,7 @@ PopupCard {
                 }
                 Txt {
                     Layout.fillWidth: true
-                    text: (Net.activeVpn?.ip ?? "") + "  ·  " + Net.duration(Net.activeVpn?.uuid ?? "")
+                    text: (Net.activeVpn?.ip || Lang.tr("Connecting…")) + (Net.activeVpn?.ip ? "  ·  " + Net.duration(Net.activeVpn?.uuid ?? "") : "")
                     mono: true
                     font.pixelSize: 11
                     color: Theme.textDim
@@ -63,12 +66,13 @@ PopupCard {
     }
 
     SectionLabel {
+        visible: Net.vpns.length > 0 || Net.openvpn.length === 0
         text: Lang.tr("Profiles")
         Layout.leftMargin: 4
         Layout.topMargin: 2
     }
     Txt {
-        visible: Net.vpns.length === 0
+        visible: !Net.hasProfiles
         text: Lang.tr("No VPN profiles in NetworkManager")
         color: Theme.textFaint
         font.pixelSize: 11
@@ -84,6 +88,27 @@ PopupCard {
             selected: modelData.active
             trailing: Net.connecting === modelData.uuid ? Lang.tr("Connecting…") : modelData.kind
             onClicked: modelData.active ? Net.vpnDown(modelData.uuid) : Net.vpnUp(modelData.uuid)
+        }
+    }
+
+    SectionLabel {
+        visible: Net.openvpn.length > 0
+        text: "OpenVPN"
+        Layout.leftMargin: 4
+        Layout.topMargin: 2
+    }
+    Repeater {
+        model: Net.openvpn
+        delegate: ListRow {
+            required property var modelData
+            readonly property bool busy: Net.connecting === modelData.config
+            Layout.fillWidth: true
+            icon: busy ? "loader-circle" : root.profileIcon(modelData.name)
+            text: modelData.name
+            sub: modelData.active && modelData.ip ? modelData.ip + "  ·  " + Net.duration(modelData.config) : ""
+            selected: modelData.active
+            trailing: busy || (modelData.active && !modelData.ip) ? Lang.tr("Connecting…") : modelData.active ? Lang.tr("Disconnect") : ""
+            onClicked: modelData.active ? Net.ovpnDown() : Net.ovpnUp(modelData.config)
         }
     }
 

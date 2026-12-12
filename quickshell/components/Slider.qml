@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Slider horizontal com icone e porcentagem: [icone] ======o----- 51%
+// Horizontal slider with icon and percentage: [icon] ======o----- 51%
 Item {
     id: root
     property real value: 0

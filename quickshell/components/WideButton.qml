@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Botao largo do rodape dos popups ("Network settings", "Open Discord").
+// Wide footer button of the popups ("Network settings", "Open Discord").
 Rectangle {
     id: root
     property string icon: ""
