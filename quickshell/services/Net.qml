@@ -131,8 +131,14 @@ Singleton {
     readonly property string ovpnScript: 'for p in $3; do kill "$p" 2>/dev/null; done; '
         + 'for i in 1 2 3 4 5 6 7 8 9 10; do alive=; for p in $3; do kill -0 "$p" 2>/dev/null && alive=1; done; [ -z "$alive" ] && break; sleep 0.5; done; '
         + '[ -z "$1" ] && exit 0; '
-        + 'openvpn --cd "$(dirname "$1")" --config "$1" --daemon --log "$2" --verb 3 || exit 3; '
-        + 'chown "$4" "$2" 2>/dev/null; exit 0'
+        + ': > "$2"; chown "$4" "$2" 2>/dev/null; '
+        // run it as a system service, outside the bar process group: restarting the bar
+        // never touches the VPN, and the VPN never blocks the bar from restarting
+        + 'if command -v systemd-run >/dev/null; then '
+        + 'systemctl stop capshell-openvpn.service 2>/dev/null; systemctl reset-failed capshell-openvpn.service 2>/dev/null; '
+        + 'exec systemd-run --quiet --collect --unit=capshell-openvpn -p Type=simple '
+        + 'openvpn --cd "$(dirname "$1")" --config "$1" --log-append "$2" --verb 3; fi; '
+        + 'openvpn --cd "$(dirname "$1")" --config "$1" --daemon --log-append "$2" --verb 3 || exit 3; exit 0'
     property real ovpnStarted: 0
     // profile (config path, or "__down" to disconnect) waiting for the sudo password
     property string authFor: ""

@@ -16,6 +16,9 @@ set -u
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/capshell"
 MODE_FILE="$CONF_DIR/mode"
 UNIT="capshell.service"
+RUNFILE="${XDG_RUNTIME_DIR:-/tmp}/capshell.unit"
+# the unit actually running (a stuck capshell.service makes "start" pick another name)
+[ -s "$RUNFILE" ] && UNIT="$(cat "$RUNFILE")"
 WAYBAR_UNIT="hyde-${XDG_SESSION_DESKTOP:-Hyprland}-bar.service"
 
 say() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
@@ -53,6 +56,13 @@ start() {
         return 0
     fi
     systemctl --user reset-failed "$UNIT" 2>/dev/null
+    # a unit that is dead but still holds a process (e.g. a root daemon started from the bar)
+    # cannot be reused: start under a fresh name instead
+    UNIT="capshell.service"
+    if [ "$(systemctl --user show -p LoadState --value "$UNIT" 2>/dev/null)" = "loaded" ]; then
+        UNIT="capshell-$(date +%s).service"
+    fi
+    echo "$UNIT" >"$RUNFILE"
     local envs=()
     for v in WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_RUNTIME_DIR XDG_SESSION_DESKTOP \
         XDG_CURRENT_DESKTOP XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME \
@@ -68,8 +78,8 @@ start() {
 }
 
 stop() {
-    systemctl --user stop "$UNIT" 2>/dev/null
-    systemctl --user reset-failed "$UNIT" 2>/dev/null
+    systemctl --user stop 'capshell*.service' 2>/dev/null
+    systemctl --user reset-failed 'capshell*.service' 2>/dev/null
 }
 
 case "${1:-}" in
@@ -117,7 +127,7 @@ ipc)
     shift
     qs -c capshell ipc call capshell "$@"
     ;;
-logs) journalctl --user -u "$UNIT" -n 80 --no-pager ;;
+logs) journalctl --user -u 'capshell*' -n 80 --no-pager ;;
 *)
     sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
