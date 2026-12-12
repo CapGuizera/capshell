@@ -1,0 +1,14 @@
+${cacheDir}/wallbash/capshell.json|
+{
+  "mode": "<wallbash_mode>",
+  "pry1": "#<wallbash_pry1>",
+  "pry2": "#<wallbash_pry2>",
+  "pry3": "#<wallbash_pry3>",
+  "pry4": "#<wallbash_pry4>",
+  "txt1": "#<wallbash_txt1>",
+  "a1_7": "#<wallbash_1xa7>",
+  "a1_8": "#<wallbash_1xa8>",
+  "a2_8": "#<wallbash_2xa8>",
+  "a3_8": "#<wallbash_3xa8>",
+  "a4_8": "#<wallbash_4xa8>"
+}

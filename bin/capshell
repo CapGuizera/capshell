@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# capshell - liga, desliga e troca entre a barra capshell e a waybar do HyDE.
+#
+#   capshell start        sobe a barra (e tira a waybar do caminho)
+#   capshell stop         derruba a barra
+#   capshell restart      reinicia a barra (recarrega tudo)
+#   capshell use-waybar   volta para a waybar do HyDE (e lembra a escolha no proximo login)
+#   capshell use-capshell volta para a capshell (e lembra a escolha)
+#   capshell autostart    usado no login pelo Hyprland: sobe a barra escolhida
+#   capshell status       mostra o que esta rodando
+#   capshell config       abre o config.json no editor
+#   capshell ipc ...      repassa para "qs ipc call capshell ..." (ex.: capshell ipc dashboard media)
+#   capshell logs         mostra o log da barra
+set -u
+
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/capshell"
+MODE_FILE="$CONF_DIR/mode"
+UNIT="capshell.service"
+WAYBAR_UNIT="hyde-${XDG_SESSION_DESKTOP:-Hyprland}-bar.service"
+
+say() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
+
+# A waybar do HyDE e relancada pelo proprio HyDE a cada troca de tema/wallpaper
+# (waybar.py --update). Mascarar a unit dela so ate o proximo boot (--runtime)
+# impede que surja uma segunda barra; "use-waybar" desfaz.
+waybar_off() {
+    if systemctl --user is-active -q "$WAYBAR_UNIT" 2>/dev/null; then
+        systemctl --user stop "$WAYBAR_UNIT" 2>/dev/null
+    fi
+    pkill -u "$USER" -x waybar 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        systemctl --user is-active -q "$WAYBAR_UNIT" 2>/dev/null || break
+        sleep 0.2
+    done
+    systemctl --user reset-failed "$WAYBAR_UNIT" 2>/dev/null
+    systemctl --user mask --runtime "$WAYBAR_UNIT" >/dev/null 2>&1 ||
+        say "aviso: nao consegui mascarar $WAYBAR_UNIT (a waybar pode voltar ao trocar de tema)"
+}
+
+waybar_on() {
+    systemctl --user unmask --runtime "$WAYBAR_UNIT" >/dev/null 2>&1
+    systemctl --user unmask "$WAYBAR_UNIT" >/dev/null 2>&1
+    if ! systemctl --user is-active -q "$WAYBAR_UNIT" 2>/dev/null; then
+        hyde-shell waybar --watch >/dev/null 2>&1 &
+        disown
+    fi
+}
+
+start() {
+    waybar_off
+    if systemctl --user is-active -q "$UNIT"; then
+        say "capshell ja esta rodando"
+        return 0
+    fi
+    systemctl --user reset-failed "$UNIT" 2>/dev/null
+    local envs=()
+    for v in WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_RUNTIME_DIR XDG_SESSION_DESKTOP \
+        XDG_CURRENT_DESKTOP XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME \
+        DBUS_SESSION_BUS_ADDRESS PATH LANG LC_ALL LC_MESSAGES LC_TIME QT_QPA_PLATFORMTHEME \
+        XCURSOR_THEME XCURSOR_SIZE HOME USER; do
+        [ -n "${!v:-}" ] && envs+=("--setenv=$v")
+    done
+    systemd-run --user --quiet --unit="$UNIT" --slice=app-graphical.slice \
+        --property=Restart=on-failure --property=RestartSec=2 \
+        --property=PartOf=graphical-session.target \
+        "${envs[@]}" -- qs -c capshell
+    say "capshell iniciada"
+}
+
+stop() {
+    systemctl --user stop "$UNIT" 2>/dev/null
+    systemctl --user reset-failed "$UNIT" 2>/dev/null
+}
+
+case "${1:-}" in
+start) start ;;
+stop) stop ;;
+restart)
+    stop
+    sleep 0.3
+    start
+    ;;
+use-waybar)
+    mkdir -p "$CONF_DIR"
+    echo waybar >"$MODE_FILE"
+    stop
+    waybar_on
+    say "waybar de volta (fica assim nos proximos logins). Para voltar: capshell use-capshell"
+    ;;
+use-capshell)
+    mkdir -p "$CONF_DIR"
+    echo capshell >"$MODE_FILE"
+    start
+    ;;
+autostart)
+    if [ "$(cat "$MODE_FILE" 2>/dev/null)" = "waybar" ]; then
+        waybar_on
+    else
+        start
+    fi
+    ;;
+status)
+    printf 'modo salvo : %s\n' "$(cat "$MODE_FILE" 2>/dev/null || echo capshell)"
+    printf 'capshell   : %s\n' "$(systemctl --user is-active "$UNIT" 2>/dev/null)"
+    printf 'waybar     : %s\n' "$(systemctl --user is-active "$WAYBAR_UNIT" 2>/dev/null)"
+    ;;
+config)
+    mkdir -p "$CONF_DIR"
+    [ -f "$CONF_DIR/config.json" ] || echo '{}' >"$CONF_DIR/config.json"
+    if [ -t 1 ]; then
+        "${EDITOR:-nano}" "$CONF_DIR/config.json"
+    else
+        xdg-open "$CONF_DIR/config.json" >/dev/null 2>&1 &
+    fi
+    ;;
+ipc)
+    shift
+    qs -c capshell ipc call capshell "$@"
+    ;;
+logs) journalctl --user -u "$UNIT" -n 80 --no-pager ;;
+*)
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac

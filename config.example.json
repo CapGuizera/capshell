@@ -1,0 +1,29 @@
+{
+    "language": "auto",
+    "workspaces": 5,
+    "clock24h": true,
+    "showSeconds": false,
+    "avatar": "",
+    "tray": true,
+    "weather": {
+        "city": "",
+        "latitude": null,
+        "longitude": null,
+        "units": "metric"
+    },
+    "messengers": {
+        "capture": true,
+        "discord": "discord",
+        "telegram": "Telegram"
+    },
+    "commands": {
+        "launcher": "hyde-shell rofilaunch",
+        "power": "hyde-shell logoutlaunch 2",
+        "powerAlt": "hyde-shell logoutlaunch 1",
+        "networkSettings": "nm-connection-editor",
+        "bluetoothSettings": "blueman-manager",
+        "soundSettings": "pavucontrol",
+        "systemMonitor": "hyde-shell system.monitor",
+        "terminal": "kitty"
+    }
+}
