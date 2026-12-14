@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import qs.services
 
 // Bar colors: accent from the wallpaper (HyDE wallbash) or a chosen color,
@@ -11,11 +13,153 @@ ColumnLayout {
     property int columns: 7
     property int gap: 7
 
+    // visual picker (saturation/brightness square + hue bar), opened from the preview dot
+    property bool picking: false
+    property real ph: 0
+    property real ps: 0.6
+    property real pv: 0.95
+    readonly property color picked: Qt.hsva(ph, ps, pv, 1)
+    function openPicker() {
+        const c = Qt.color(Theme.accent);
+        ph = c.hsvHue < 0 ? 0 : c.hsvHue;
+        ps = c.hsvSaturation;
+        pv = c.hsvValue;
+        picking = true;
+    }
+    Component.onCompleted: if (Config.demo && Quickshell.env("CAPSHELL_DEMO_PICKER") === "1")
+        openPicker()
+    function hexOf(c) {
+        return c.toString().slice(0, 7).toLowerCase();
+    }
+
     SectionLabel {
-        text: Lang.tr("Accent")
+        text: root.picking ? Lang.tr("Custom color") : Lang.tr("Accent")
+    }
+
+    ColumnLayout {
+        visible: root.picking
+        Layout.fillWidth: true
+        spacing: 8
+        // saturation (x) / brightness (y)
+        Rectangle {
+            id: sv
+            Layout.fillWidth: true
+            implicitHeight: 92
+            radius: 8
+            color: Qt.hsva(root.ph, 1, 1, 1)
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#ffffffff" }
+                    GradientStop { position: 1; color: "#00ffffff" }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                border.width: 1
+                border.color: Theme.cardBorder
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#00000000" }
+                    GradientStop { position: 1; color: "#ff000000" }
+                }
+            }
+            Rectangle {
+                width: 14
+                height: 14
+                radius: 7
+                x: root.ps * sv.width - 7
+                y: (1 - root.pv) * sv.height - 7
+                color: root.picked
+                border.width: 2
+                border.color: "white"
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.CrossCursor
+                function set(m) {
+                    root.ps = Math.max(0, Math.min(1, m.x / width));
+                    root.pv = Math.max(0, Math.min(1, 1 - m.y / height));
+                }
+                onPressed: m => set(m)
+                onPositionChanged: m => set(m)
+            }
+        }
+        // hue
+        Rectangle {
+            id: hueBar
+            Layout.fillWidth: true
+            implicitHeight: 12
+            radius: 6
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0 / 6; color: "#ff0000" }
+                GradientStop { position: 1 / 6; color: "#ffff00" }
+                GradientStop { position: 2 / 6; color: "#00ff00" }
+                GradientStop { position: 3 / 6; color: "#00ffff" }
+                GradientStop { position: 4 / 6; color: "#0000ff" }
+                GradientStop { position: 5 / 6; color: "#ff00ff" }
+                GradientStop { position: 6 / 6; color: "#ff0000" }
+            }
+            Rectangle {
+                width: 14
+                height: 14
+                radius: 7
+                y: -1
+                x: root.ph * hueBar.width - 7
+                color: Qt.hsva(root.ph, 1, 1, 1)
+                border.width: 2
+                border.color: "white"
+            }
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -4
+                cursorShape: Qt.PointingHandCursor
+                function set(m) {
+                    root.ph = Math.max(0, Math.min(0.999, (m.x - 4) / hueBar.width));
+                }
+                onPressed: m => set(m)
+                onPositionChanged: m => set(m)
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Rectangle {
+                implicitWidth: root.swatch
+                implicitHeight: root.swatch
+                radius: width / 2
+                color: root.picked
+                border.width: 1
+                border.color: Theme.alpha(Theme.text, 0.2)
+            }
+            Txt {
+                text: root.hexOf(root.picked)
+                mono: true
+                font.pixelSize: 12
+            }
+            Item {
+                Layout.fillWidth: true
+            }
+            SmallButton {
+                text: Lang.tr("Cancel")
+                onClicked: root.picking = false
+            }
+            SmallButton {
+                text: Lang.tr("Apply")
+                primary: true
+                onClicked: {
+                    Theme.setColors(root.hexOf(root.picked));
+                    root.picking = false;
+                }
+            }
+        }
     }
 
     GridLayout {
+        visible: !root.picking
         columns: root.columns
         rowSpacing: root.gap
         columnSpacing: root.gap
@@ -40,8 +184,9 @@ ColumnLayout {
         }
     }
 
-    // custom hex
+    // custom hex; the dot opens the visual picker
     RowLayout {
+        visible: !root.picking
         Layout.fillWidth: true
         Layout.topMargin: 2
         spacing: 8
@@ -50,8 +195,26 @@ ColumnLayout {
             implicitHeight: root.swatch
             radius: width / 2
             color: hex.valid ? "#" + hex.text : Theme.accent
-            border.width: 1
-            border.color: Theme.alpha(Theme.text, 0.2)
+            border.width: dm.containsMouse ? 2 : 1
+            border.color: dm.containsMouse ? Theme.text : Theme.alpha(Theme.text, 0.2)
+            Icon {
+                anchors.centerIn: parent
+                visible: dm.containsMouse
+                name: "swatch-book"
+                size: 11
+                color: Theme.mix(parent.color, Qt.color("#000000"), 0.65)
+            }
+            MouseArea {
+                id: dm
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.openPicker()
+            }
+            Tip {
+                show: dm.containsMouse
+                text: Lang.tr("Pick a color")
+            }
         }
         Rectangle {
             Layout.fillWidth: true
@@ -95,6 +258,34 @@ ColumnLayout {
                         color: Theme.textFaint
                     }
                 }
+                // eyedropper: any color on the screen (hyprpicker)
+                Rectangle {
+                    visible: root.hasPicker
+                    implicitWidth: 24
+                    implicitHeight: 22
+                    radius: 6
+                    color: pm.containsMouse ? Theme.hover : "transparent"
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "pipette"
+                        size: 13
+                        color: Theme.textDim
+                    }
+                    MouseArea {
+                        id: pm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Popups.close();
+                            eyedropper.running = true;
+                        }
+                    }
+                    Tip {
+                        show: pm.containsMouse
+                        text: Lang.tr("Pick from the screen")
+                    }
+                }
                 Rectangle {
                     implicitWidth: applyTxt.implicitWidth + 16
                     implicitHeight: 22
@@ -122,6 +313,7 @@ ColumnLayout {
     }
 
     RowLayout {
+        visible: !root.picking
         Layout.fillWidth: true
         Layout.topMargin: 4
         spacing: 8
@@ -148,6 +340,7 @@ ColumnLayout {
         }
     }
     RowLayout {
+        visible: !root.picking
         Layout.fillWidth: true
         spacing: 6
         Repeater {
@@ -177,6 +370,71 @@ ColumnLayout {
                     onClicked: Theme.setColors(undefined, seg.modelData[0])
                 }
             }
+        }
+    }
+
+    property bool hasPicker: false
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v hyprpicker"]
+        onExited: code => root.hasPicker = code === 0
+    }
+    Process {
+        id: eyedropper
+        command: ["hyprpicker", "-f", "hex", "-b"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = text.match(/#?([0-9a-fA-F]{6})/);
+                if (m)
+                    Theme.setColors("#" + m[1].toLowerCase());
+            }
+        }
+    }
+
+    component Tip: Rectangle {
+        property bool show: false
+        property alias text: tipTxt.text
+        visible: show
+        anchors.bottom: parent.top
+        anchors.bottomMargin: 4
+        anchors.horizontalCenter: parent.horizontalCenter
+        implicitWidth: tipTxt.implicitWidth + 12
+        implicitHeight: 20
+        radius: 5
+        color: Theme.mix(Theme.base, Theme.text, 0.12)
+        z: 10
+        Txt {
+            id: tipTxt
+            anchors.centerIn: parent
+            font.pixelSize: 10
+        }
+    }
+
+    component SmallButton: Rectangle {
+        id: sbtn
+        property string text
+        property bool primary: false
+        signal clicked
+        implicitWidth: sbt.implicitWidth + 18
+        implicitHeight: 24
+        radius: 7
+        color: primary ? (sbm.containsMouse ? Theme.mix(Theme.accent, Theme.text, 0.15) : Theme.accent) : sbm.containsMouse ? Theme.hover : Theme.card
+        border.width: primary ? 0 : 1
+        border.color: Theme.cardBorder
+        Txt {
+            id: sbt
+            anchors.centerIn: parent
+            text: sbtn.text
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: sbtn.primary ? Theme.onAccent : Theme.text
+        }
+        MouseArea {
+            id: sbm
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sbtn.clicked()
         }
     }
 

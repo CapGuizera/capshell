@@ -91,6 +91,10 @@ def recolor(text, accent, background):
                     val = to_hex(hue, l, min(0.35, max(s, 0.18)) if ah is not None else s)
                 else:  # black
                     val = to_hex(hue, l * 0.45, s * 0.3)
+            if ah is not None and (key == "dcol_pry4" or re.fullmatch(r"dcol_[1-4]xa8", key)):
+                # the exact chosen color where HyDE puts its main accent: the terminal
+                # cursor (pry4) and the selection/highlight shade of the apps (xa8)
+                val = accent[1:].upper()
             new[key] = val
             line = '%s="%s"' % (key, val)
         else:
