@@ -121,9 +121,31 @@ ColumnLayout {
         }
     }
 
-    SectionLabel {
-        text: Lang.tr("Background")
+    RowLayout {
+        Layout.fillWidth: true
         Layout.topMargin: 4
+        spacing: 8
+        SectionLabel {
+            text: Lang.tr("Background")
+        }
+        Item {
+            Layout.fillWidth: true
+        }
+        // the same colors for the terminal, apps, rofi and window borders (HyDE)
+        Txt {
+            text: Lang.tr("Whole system")
+            font.pixelSize: 11
+            color: Theme.systemWide ? Theme.text : Theme.textDim
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Theme.setColors(undefined, undefined, !Theme.systemWide)
+            }
+        }
+        Toggle {
+            checked: Theme.systemWide
+            onToggled: Theme.setColors(undefined, undefined, !Theme.systemWide)
+        }
     }
     RowLayout {
         Layout.fillWidth: true

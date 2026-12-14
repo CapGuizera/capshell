@@ -25,13 +25,31 @@ Singleton {
         { name: "Magenta", color: "#e07bf2" }, { name: "Purple", color: "#a98cf7" }, { name: "Silver", color: "#c9d1dc" }
     ]
 
-    function setColors(accent, background) {
+    // also paint the terminal, GTK/Qt apps, rofi and window borders (HyDE) with these colors
+    readonly property bool systemWide: custom.system !== false
+
+    function setColors(accent, background, system) {
         const next = {
             accent: accent === undefined ? accentChoice : accent,
-            background: background === undefined ? backgroundChoice : background
+            background: background === undefined ? backgroundChoice : background,
+            system: system === undefined ? systemWide : system
         };
         custom = next;
         colorsFile.setText(JSON.stringify(next, null, 4) + "\n");
+        syncSystem.restart();
+    }
+
+    // syscolors.py rewrites HyDE's wallpaper palette with the chosen colors (or puts the
+    // original back) and asks HyDE to repaint. It does nothing when everything is already
+    // right, so it also runs after every wallpaper change (the palette file changes).
+    Timer {
+        id: syncSystem
+        interval: 900
+        onTriggered: {
+            if (Config.demo || Quickshell.env("CAPSHELL_COLORS"))
+                return;
+            Quickshell.execDetached(["python3", Config.scripts + "/syscolors.py", colorsFile.path]);
+        }
     }
 
     readonly property bool wallDark: (pal.mode ?? "dark") !== "light"
@@ -121,6 +139,7 @@ Singleton {
             } catch (e) {
                 console.warn("capshell: invalid capshell.json:", e);
             }
+            syncSystem.restart();
         }
     }
 
@@ -136,6 +155,7 @@ Singleton {
             } catch (e) {
                 root.custom = {};
             }
+            syncSystem.restart();
         }
         onLoadFailed: root.custom = {}
     }

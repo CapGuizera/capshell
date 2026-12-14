@@ -173,6 +173,7 @@ Por padrão a barra usa as cores do **wallbash** do HyDE. Os atalhos de sempre c
 
 - **Destaque:** a primeira bolinha segue o wallpaper; as outras são cores fixas; ou digite qualquer hex (`ff79c6`) e clique em **Aplicar**.
 - **Fundo:** *Wallpaper* (do wallbash), *Tingido* (escuro, puxado para a sua cor de destaque) ou *Preto*.
+- **Sistema todo** (ligado por padrão): terminal, apps GTK e Qt, rofi e bordas das janelas usam as mesmas cores, mesmo com um wallpaper de outras cores. A capshell reescreve a paleta do HyDE do wallpaper atual com a sua cor e pede para o HyDE repintar (`scripts/syscolors.py`), e repete isso a cada troca de wallpaper. Desligue, ou escolha a bolinha do wallpaper e o fundo *Wallpaper*, para voltar às cores do HyDE (a paleta original fica guardada em `~/.cache/capshell/syscolors/`).
 
 | Destaque rosa, fundo tingido | Destaque verde, fundo preto |
 |---|---|

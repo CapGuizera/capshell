@@ -32,6 +32,7 @@ Singleton {
             "Tunnel did not come up": "O túnel não subiu",
             "OpenVPN exited": "O OpenVPN encerrou",
             "Disconnect": "Desconectar",
+            "Whole system": "Sistema todo",
             "Administrator password": "Senha de administrador",
             "Wrong password, try again": "Senha incorreta, tente de novo",
             "To disconnect the VPN": "Para desconectar a VPN",

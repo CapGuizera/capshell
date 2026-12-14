@@ -173,6 +173,7 @@ Out of the box the bar uses HyDE's **wallbash** colors, so the usual shortcuts k
 
 - **Accent:** the first swatch follows the wallpaper; the others are fixed colors; or type any hex (`ff79c6`) and press **Apply**.
 - **Background:** *Wallpaper* (from wallbash), *Tinted* (dark, tinted with your accent) or *Black*.
+- **Whole system** (on by default): the terminal, GTK and Qt apps, rofi and window borders use the same colors, even on a wallpaper with other colors. capshell rewrites HyDE's palette for the current wallpaper with your hue and asks HyDE to repaint (`scripts/syscolors.py`); it does it again after every wallpaper change. Turn it off, or pick the wallpaper dot and the *Wallpaper* background, to get HyDE's own colors back (the original palette is kept in `~/.cache/capshell/syscolors/`).
 
 | Pink accent, tinted background | Green accent, black background |
 |---|---|
