@@ -379,6 +379,46 @@ ColumnLayout {
         command: ["sh", "-c", "command -v hyprpicker"]
         onExited: code => root.hasPicker = code === 0
     }
+
+    // terminal background: follow HyDE (wallpaper, translucent) or use the bar's background
+    RowLayout {
+        visible: !root.picking
+        Layout.fillWidth: true
+        Layout.topMargin: 2
+        spacing: 6
+        SectionLabel {
+            text: Lang.tr("Terminal")
+            Layout.preferredWidth: 78
+        }
+        Repeater {
+            model: [["auto", "Automatic"], ["bar", "Same as bar"]]
+            delegate: Rectangle {
+                id: tseg
+                required property var modelData
+                readonly property bool on: Theme.terminalChoice === modelData[0]
+                Layout.fillWidth: true
+                implicitHeight: 26
+                radius: 8
+                color: on ? Theme.selected : tm.containsMouse ? Theme.hover : Theme.card
+                border.width: 1
+                border.color: on ? Theme.alpha(Theme.accent, 0.45) : Theme.cardBorder
+                Txt {
+                    anchors.centerIn: parent
+                    text: Lang.tr(tseg.modelData[1])
+                    font.pixelSize: 11
+                    font.weight: tseg.on ? Font.DemiBold : Font.Medium
+                    color: tseg.on ? Theme.accent : Theme.text
+                }
+                MouseArea {
+                    id: tm
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Theme.setColors(undefined, undefined, undefined, tseg.modelData[0])
+                }
+            }
+        }
+    }
     Process {
         id: eyedropper
         command: ["hyprpicker", "-f", "hex", "-b"]

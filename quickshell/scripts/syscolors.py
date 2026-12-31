@@ -62,6 +62,63 @@ def choice():
     return accent.lower(), background, c.get("system", True) is not False
 
 
+def terminal_choice():
+    try:
+        c = json.load(open(COLORS))
+    except (OSError, ValueError):
+        c = {}
+    return "bar" if c.get("terminal") == "bar" else "auto"
+
+
+KITTY_DIR = os.path.join(CONFIG, "kitty")
+KITTY_CONF = os.path.join(KITTY_DIR, "capshell.conf")
+
+
+def bar_base(accent, background):
+    """The bar's background color (same math as Theme.qml), or None for the wallpaper one."""
+    if background == "black":
+        return "09090b"
+    if background == "tinted":
+        a = accent if accent != "wallpaper" else "#6aa8f7"
+        b, t = (0x07, 0x09, 0x0E), 0.07
+        rgb = [round(b[i] * (1 - t) + int(a[1 + 2 * i:3 + 2 * i], 16) * t) for i in range(3)]
+        return "%02x%02x%02x" % tuple(rgb)
+    return None
+
+
+def apply_terminal():
+    """Terminal background: "auto" follows HyDE (wallpaper colors, translucent window);
+    "bar" uses the bar's own background, opaque. Writes ~/.config/kitty/capshell.conf
+    (included last by kitty.conf) and the Hyprland opacity rule reads colors.json."""
+    if not os.path.isdir(KITTY_DIR):
+        return
+    accent, background, _ = choice()
+    mode = terminal_choice()
+    base = bar_base(accent, background) if mode == "bar" else None
+    body = "# Written by capshell (bar colors > Terminal). Do not edit.\n"
+    if base:
+        body += "background #%s\n" % base
+    kconf = os.path.join(KITTY_DIR, "kitty.conf")
+    try:
+        k = open(kconf).read()
+        if "include capshell.conf" not in k:
+            with open(kconf, "a") as f:
+                f.write("\n# --- terminal background from the capshell bar (capshell) ---\ninclude capshell.conf\n")
+    except OSError:
+        pass
+    old = open(KITTY_CONF).read() if os.path.exists(KITTY_CONF) else None
+    mark = os.path.join(STATE_DIR, "terminal")
+    old_mode = open(mark).read().strip() if os.path.exists(mark) else "auto"
+    if old != body:
+        write(KITTY_CONF, body.encode())
+        subprocess.call(["pkill", "-USR1", "-x", "kitty"], stderr=subprocess.DEVNULL)
+    if old_mode != mode:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        write(mark, mode.encode())
+        # capshell.lua reads colors.json for the opacity rule
+        subprocess.call(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def hls(hexs):
     r, g, b = (int(hexs[i:i + 2], 16) / 255 for i in (0, 2, 4))
     return colorsys.rgb_to_hls(r, g, b)
@@ -107,6 +164,8 @@ def recolor(text, accent, background):
 
 
 def main():
+    os.makedirs(STATE_DIR, exist_ok=True)
+    apply_terminal()
     if not os.path.exists(COLOR_SET):
         return 0  # not HyDE
     wall = os.path.realpath(WALL)

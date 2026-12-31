@@ -27,12 +27,15 @@ Singleton {
 
     // also paint the terminal, GTK/Qt apps, rofi and window borders (HyDE) with these colors
     readonly property bool systemWide: custom.system !== false
+    // terminal background: "auto" (HyDE, wallpaper colors, translucent) or "bar" (same as the bar, opaque)
+    readonly property string terminalChoice: custom.terminal === "bar" ? "bar" : "auto"
 
-    function setColors(accent, background, system) {
+    function setColors(accent, background, system, terminal) {
         const next = {
             accent: accent === undefined ? accentChoice : accent,
             background: background === undefined ? backgroundChoice : background,
-            system: system === undefined ? systemWide : system
+            system: system === undefined ? systemWide : system,
+            terminal: terminal === undefined ? terminalChoice : terminal
         };
         custom = next;
         colorsFile.setText(JSON.stringify(next, null, 4) + "\n");

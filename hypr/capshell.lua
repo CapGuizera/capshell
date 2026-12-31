@@ -46,3 +46,18 @@ hl.window_rule({
 	match = { class = "^(discord|vesktop|WebCord|org.telegram.desktop|telegram-desktop)$" },
 	focus_on_activate = true,
 })
+
+-- terminal background "same as the bar" (bar colors > Terminal): the terminal is opaque,
+-- so the bar's black/tinted background is not mixed with the wallpaper behind it
+do
+	local f = io.open(os.getenv("HOME") .. "/.config/capshell/colors.json")
+	local txt = f and f:read("*a") or ""
+	if f then f:close() end
+	if txt:match('"terminal"%s*:%s*"bar"') then
+		hl.window_rule({
+			name = "capshell_terminal_opaque",
+			match = { class = "^(kitty)$" },
+			opacity = "1.0 override 1.0 override",
+		})
+	end
+end
