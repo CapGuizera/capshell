@@ -86,16 +86,32 @@ def bar_base(accent, background):
     return None
 
 
+def wall_pry1():
+    """HyDE's terminal background for the current wallpaper (dcol_pry1), or None."""
+    try:
+        h = sha1(read(os.path.realpath(WALL)))
+        m = re.search(r'^dcol_pry1="([0-9A-Fa-f]{6})"', open(os.path.join(DCOLS, h + ".dcol")).read(), re.M)
+        return m.group(1).lower() if m else None
+    except OSError:
+        return None
+
+
 def apply_terminal():
     """Terminal background: "auto" follows the bar (wallpaper background: HyDE colors and
-    translucent window; black/tinted: the bar's color, opaque); "dark" is always the
-    dark background, opaque. Writes ~/.config/kitty/capshell.conf
+    translucent window; black/tinted: the bar's color, opaque); "dark" is the same, only
+    a little darker. Writes ~/.config/kitty/capshell.conf
     (included last by kitty.conf) and the Hyprland opacity rule reads colors.json."""
     if not os.path.isdir(KITTY_DIR):
         return
     accent, background, _ = choice()
     mode = terminal_choice()
-    base = "09090b" if mode == "dark" else bar_base(accent, background)
+    base = bar_base(accent, background)
+    opaque = base is not None
+    if mode == "dark":
+        src = base or wall_pry1()
+        if src:
+            # a little darker than the automatic background (35% towards black)
+            base = "%02x%02x%02x" % tuple(round(int(src[i:i + 2], 16) * 0.65) for i in (0, 2, 4))
     body = "# Written by capshell (bar colors > Terminal). Do not edit.\n"
     if base:
         body += "background #%s\n" % base
@@ -110,7 +126,7 @@ def apply_terminal():
     old = open(KITTY_CONF).read() if os.path.exists(KITTY_CONF) else None
     mark = os.path.join(STATE_DIR, "terminal")
     old_mode = open(mark).read().strip() if os.path.exists(mark) else "translucent"
-    mode = "opaque" if base else "translucent"
+    mode = "opaque" if opaque else "translucent"
     if old != body:
         write(KITTY_CONF, body.encode())
         subprocess.call(["pkill", "-USR1", "-x", "kitty"], stderr=subprocess.DEVNULL)

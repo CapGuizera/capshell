@@ -47,15 +47,14 @@ hl.window_rule({
 	focus_on_activate = true,
 })
 
--- terminal background (bar colors > Terminal): opaque when it is "Dark", or "Automatic"
--- with a black/tinted bar, so that color is not mixed with the wallpaper behind it
+-- terminal background (bar colors > Terminal): opaque with a black/tinted bar, so that
+-- color is not mixed with the wallpaper behind it ("Dark" only makes it a little darker)
 do
 	local f = io.open(os.getenv("HOME") .. "/.config/capshell/colors.json")
 	local txt = f and f:read("*a") or ""
 	if f then f:close() end
-	local dark = txt:match('"terminal"%s*:%s*"dark"')
 	local solidBar = txt:match('"background"%s*:%s*"black"') or txt:match('"background"%s*:%s*"tinted"')
-	if dark or solidBar then
+	if solidBar then
 		hl.window_rule({
 			name = "capshell_terminal_opaque",
 			match = { class = "^(kitty)$" },
