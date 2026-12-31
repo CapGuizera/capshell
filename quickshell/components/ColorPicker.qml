@@ -380,7 +380,7 @@ ColumnLayout {
         onExited: code => root.hasPicker = code === 0
     }
 
-    // terminal background: follow HyDE (wallpaper, translucent) or use the bar's background
+    // terminal background: follow the bar background, or always dark
     RowLayout {
         visible: !root.picking
         Layout.fillWidth: true
@@ -391,7 +391,7 @@ ColumnLayout {
             Layout.preferredWidth: 78
         }
         Repeater {
-            model: [["auto", "Automatic"], ["bar", "Same as bar"]]
+            model: [["auto", "Automatic"], ["dark", "Dark"]]
             delegate: Rectangle {
                 id: tseg
                 required property var modelData

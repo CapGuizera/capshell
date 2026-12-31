@@ -35,7 +35,7 @@ Singleton {
             "Whole system": "Sistema todo",
             "Automatic": "Automático",
             "Terminal": "Terminal",
-            "Same as bar": "Igual à barra",
+            "Dark": "Escuro",
             "Custom color": "Cor personalizada",
             "Cancel": "Cancelar",
             "Pick a color": "Escolher cor",

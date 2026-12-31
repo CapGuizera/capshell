@@ -67,7 +67,7 @@ def terminal_choice():
         c = json.load(open(COLORS))
     except (OSError, ValueError):
         c = {}
-    return "bar" if c.get("terminal") == "bar" else "auto"
+    return "dark" if c.get("terminal") == "dark" else "auto"
 
 
 KITTY_DIR = os.path.join(CONFIG, "kitty")
@@ -87,14 +87,15 @@ def bar_base(accent, background):
 
 
 def apply_terminal():
-    """Terminal background: "auto" follows HyDE (wallpaper colors, translucent window);
-    "bar" uses the bar's own background, opaque. Writes ~/.config/kitty/capshell.conf
+    """Terminal background: "auto" follows the bar (wallpaper background: HyDE colors and
+    translucent window; black/tinted: the bar's color, opaque); "dark" is always the
+    dark background, opaque. Writes ~/.config/kitty/capshell.conf
     (included last by kitty.conf) and the Hyprland opacity rule reads colors.json."""
     if not os.path.isdir(KITTY_DIR):
         return
     accent, background, _ = choice()
     mode = terminal_choice()
-    base = bar_base(accent, background) if mode == "bar" else None
+    base = "09090b" if mode == "dark" else bar_base(accent, background)
     body = "# Written by capshell (bar colors > Terminal). Do not edit.\n"
     if base:
         body += "background #%s\n" % base
@@ -108,7 +109,8 @@ def apply_terminal():
         pass
     old = open(KITTY_CONF).read() if os.path.exists(KITTY_CONF) else None
     mark = os.path.join(STATE_DIR, "terminal")
-    old_mode = open(mark).read().strip() if os.path.exists(mark) else "auto"
+    old_mode = open(mark).read().strip() if os.path.exists(mark) else "translucent"
+    mode = "opaque" if base else "translucent"
     if old != body:
         write(KITTY_CONF, body.encode())
         subprocess.call(["pkill", "-USR1", "-x", "kitty"], stderr=subprocess.DEVNULL)

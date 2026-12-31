@@ -27,8 +27,8 @@ Singleton {
 
     // also paint the terminal, GTK/Qt apps, rofi and window borders (HyDE) with these colors
     readonly property bool systemWide: custom.system !== false
-    // terminal background: "auto" (HyDE, wallpaper colors, translucent) or "bar" (same as the bar, opaque)
-    readonly property string terminalChoice: custom.terminal === "bar" ? "bar" : "auto"
+    // terminal background: "auto" (follows the bar background) or "dark" (always dark, opaque)
+    readonly property string terminalChoice: custom.terminal === "dark" ? "dark" : "auto"
 
     function setColors(accent, background, system, terminal) {
         const next = {
